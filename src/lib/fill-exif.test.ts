@@ -91,4 +91,23 @@ describe("fillExif", () => {
       await fillExif([{ image: { id: "p" }, lens: "" }], async () => plain),
     ).toEqual([{ image: { id: "p" }, lens: "" }]);
   });
+
+  test("reads one image at a time, so a large series never holds every file at once", async () => {
+    let open = 0;
+    let most = 0;
+    const slow = async () => {
+      most = Math.max(most, ++open);
+      await Bun.sleep(5);
+      open--;
+      return ricoh;
+    };
+    const rows = ["a", "b", "c"].map((id) => ({ image: { id } }));
+    const filled = await fillExif(rows, slow);
+    expect(most).toBe(1);
+    expect(filled.map((r) => r.camera)).toEqual([
+      "Ricoh GR IV",
+      "Ricoh GR IV",
+      "Ricoh GR IV",
+    ]);
+  });
 });
