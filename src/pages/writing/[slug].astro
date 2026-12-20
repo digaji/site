@@ -4,6 +4,7 @@ import Base from "@/layouts/Base.astro";
 import { neighbours } from "@/lib/archive";
 import { getPost, getPosts, getSettings } from "@/lib/content";
 import { formatLongDate, isoDate } from "@/lib/format";
+import { mediaPath } from "@/lib/media";
 import { SITE_NAME } from "@/lib/site";
 
 const slug = Astro.params.slug ?? "";
@@ -47,6 +48,7 @@ const jsonLd = [
     mainEntityOfPage: url,
     ...(post.publishedAt && { datePublished: post.publishedAt.toISOString() }),
     dateModified: post.updatedAt.toISOString(),
+    ...(image && { image: new URL(mediaPath(image), site).href }),
     author: { "@type": "Person", name: SITE_NAME, url: site.href },
   },
 ];
