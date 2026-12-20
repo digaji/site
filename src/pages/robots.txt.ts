@@ -1,5 +1,6 @@
 // Replaces EmDash's robots.txt to list both sitemaps: EmDash's index of
-// collection entries, and ours of the fixed pages.
+// collection entries, and ours of the fixed pages. Media files stay
+// crawlable: structured data points at them.
 import type { APIRoute } from "astro";
 
 export const GET: APIRoute = ({ site, url }) => {
@@ -8,6 +9,7 @@ export const GET: APIRoute = ({ site, url }) => {
     [
       "User-agent: *",
       "Allow: /",
+      "Allow: /_emdash/api/media/file/",
       "Disallow: /_emdash/",
       "",
       `Sitemap: ${origin}/sitemap.xml`,
