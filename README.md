@@ -1,18 +1,29 @@
-# Site
+# site
 
-## 🧞 Commands
+Personal site. Astro 7 with the EmDash CMS on Cloudflare Workers (D1, R2, KV sessions), styled with Tailwind CSS 4.
 
-All commands are run from the root of the project, from a terminal:
+## Setup
 
-| Command                    | Action                                           |
-| :------------------------- | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm run dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm run build`           | Build your production site to `./dist/`          |
-| `pnpm run preview`         | Preview your build locally, before deploying     |
-| `pnpm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm run astro -- --help` | Get help using the Astro CLI                     |
+```sh
+bun install
+bunx emdash secrets generate --write   # writes EMDASH_ENCRYPTION_KEY to .env (git-ignored)
+bun run dev
+```
 
-## 👀 Want to learn more?
+The site runs at http://localhost:4321 and the CMS admin at `/_emdash/admin/`. Local dev emulates D1, R2 and KV under `.cloudflare/state/`.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Commands
+
+| Command                | Action                                  |
+| ---------------------- | --------------------------------------- |
+| `bun run dev`          | Start the dev server                    |
+| `bun run build`        | Build the Worker                        |
+| `bun run preview`      | Preview the build locally               |
+| `bun run format`       | Format with Prettier                    |
+| `bun run format:check` | Check formatting                        |
+| `bun run lint`         | Lint with ESLint                        |
+| `bun run typecheck`    | Type-check with `astro check`           |
+| `bun run test`         | Run unit tests with `bun test`          |
+| `bun run check`        | Run format:check, lint, typecheck, test |
+
+Collections are defined in `seed/seed.json`. After changing the schema, restart the dev server (it regenerates `emdash-env.d.ts`) or run `bunx emdash types`.
