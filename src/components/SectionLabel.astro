@@ -1,0 +1,14 @@
+---
+// The only heading device: small sans label over a rule.
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<h2
+  id={id}
+  class="mb-4 border-b border-rule pb-2 font-sans text-sm/[1.4] font-medium"
+>
+  <slot />
+</h2>

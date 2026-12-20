@@ -1,0 +1,85 @@
+---
+// The side column: portrait, latest three posts, four photos. It never
+// repeats the page beside it (pages pass `omit`), and each block hides when
+// it has nothing to show. On phones it moves under the content without the
+// portrait.
+import Photo from "@/components/Photo.astro";
+import SectionLabel from "@/components/SectionLabel.astro";
+import { getPosts, getSeries, getSettings } from "@/lib/content";
+import { sideThumbs } from "@/lib/photos";
+import { SITE_NAME } from "@/lib/site";
+
+export type SideBlock = "writing" | "photos";
+
+interface Props {
+  omit?: SideBlock[];
+}
+const { omit = [] } = Astro.props;
+
+const [settings, posts, series] = await Promise.all([
+  getSettings(Astro),
+  omit.includes("writing") ? [] : getPosts(Astro, 3),
+  omit.includes("photos") ? [] : getSeries(Astro, 3),
+]);
+const portrait = settings?.portrait;
+const thumbs = sideThumbs(series, 4);
+const portraitOnly = posts.length === 0 && thumbs.length === 0;
+---
+
+{
+  (portrait || !portraitOnly) && (
+    <aside
+      class:list={[
+        "mt-16 grid content-start gap-8 font-sans [grid-area:side] md:mt-0 md:gap-9",
+        portraitOnly && "max-md:hidden",
+      ]}
+      aria-label="Around the site"
+    >
+      {portrait && (
+        <Photo
+          image={portrait}
+          alt={portrait.alt || SITE_NAME}
+          width={128}
+          sizes="128px"
+          class="aspect-4/5 w-32 object-cover object-[50%_20%] max-md:hidden"
+        />
+      )}
+      {posts.length > 0 && (
+        <section aria-labelledby="side-writing">
+          <SectionLabel id="side-writing">Writing</SectionLabel>
+          <ul class="grid gap-1 font-serif text-base/normal">
+            {posts.map((p) => (
+              <li class="truncate">
+                <a
+                  class="no-underline hover:underline"
+                  href={`/writing/${p.slug}`}
+                >
+                  {p.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {thumbs.length > 0 && (
+        <section aria-labelledby="side-photos">
+          <SectionLabel id="side-photos">Photos</SectionLabel>
+          <ul class="grid grid-cols-4 gap-1.5 md:grid-cols-2 md:gap-2">
+            {thumbs.map((t) => (
+              <li>
+                <a class="block" href={`/photos/${t.slug}`}>
+                  <Photo
+                    image={t.image}
+                    width={84}
+                    sizes="(width < 45rem) 25vw, 84px"
+                    class="aspect-3/2 w-full object-cover"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </aside>
+  )
+}

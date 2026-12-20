@@ -1,0 +1,48 @@
+---
+// Every content image goes through here: EmDash's Image with a width and
+// height in proportion (so the space is reserved), the stored blurhash or
+// dominant colour as placeholder, a small fixed set of widths, and lazy
+// loading unless `priority`.
+import type { MediaValue } from "emdash";
+import { Image } from "emdash/ui";
+
+interface Props {
+  image: MediaValue;
+  /** Widest the image is shown, in CSS px; sets the reserved aspect box. */
+  width: number;
+  /** The `sizes` attribute for the layout the image sits in. */
+  sizes: string;
+  priority?: boolean;
+  alt?: string;
+  class?: string;
+}
+
+const {
+  image,
+  width,
+  sizes,
+  priority = false,
+  alt,
+  class: className,
+} = Astro.props;
+const ratio = image.width && image.height ? image.height / image.width : 2 / 3;
+const w = Math.min(width, image.width ?? width);
+const h = Math.round(w * ratio);
+// One fixed set for the whole site, up to 2x the display width and never
+// above the original's width.
+const cap = Math.min(w * 2, image.width ?? w * 2);
+const widths = [240, 480, 960, 1600, 2400].filter((x) => x <= cap);
+// Not in Image's props type, but forwarded to Astro's <Image> with the rest.
+const passthrough = { widths };
+---
+
+<Image
+  image={image}
+  alt={alt}
+  width={w}
+  height={h}
+  {...passthrough}
+  sizes={sizes}
+  priority={priority}
+  class={className}
+/>

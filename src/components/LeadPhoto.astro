@@ -1,0 +1,53 @@
+---
+// The home lead photograph, loaded first. With a phone crop set, narrow
+// screens get it through <picture>; without one, the main photo is cropped
+// square on phones so it stays tall instead of shrinking to a strip.
+import { getImage } from "astro:assets";
+import type { MediaValue } from "emdash";
+
+import Photo from "@/components/Photo.astro";
+import { mediaPath } from "@/lib/media";
+
+interface Props {
+  image: MediaValue;
+  phone?: MediaValue;
+}
+const { image, phone } = Astro.props;
+
+let source: { srcset: string; width: number; height: number } | undefined;
+if (phone?.width && phone.height) {
+  const width = Math.min(720, phone.width);
+  const height = Math.round((width * phone.height) / phone.width);
+  const img = await getImage({
+    src: new URL(mediaPath(phone), Astro.url.origin).href,
+    width,
+    height,
+    widths: [480, 960, 1440].filter((w) => w <= phone.width!),
+  });
+  source = { srcset: img.srcSet.attribute, width, height };
+}
+---
+
+<picture>
+  {
+    source && (
+      <source
+        media="(width < 45rem)"
+        srcset={source.srcset}
+        sizes="100vw"
+        width={source.width}
+        height={source.height}
+      />
+    )
+  }
+  <Photo
+    image={image}
+    width={1600}
+    sizes="(width < 45rem) 100vw, calc(100vw - 11rem)"
+    priority
+    class:list={[
+      "w-full",
+      !source && "max-md:aspect-square max-md:object-cover",
+    ]}
+  />
+</picture>

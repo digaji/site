@@ -1,0 +1,64 @@
+---
+// Title left, date (or years) right, one line in the secondary colour
+// beneath. On phones the date drops under the title. Anything in the default
+// slot runs under the row at full width.
+import { formatDate, isoDate } from "@/lib/format";
+
+interface Props {
+  title: string;
+  href?: string;
+  /** A date shown as "14 Dec 2026" in a <time>. */
+  date?: Date | string | null;
+  /** Plain text for the right side instead of a date, e.g. "2024–now". */
+  meta?: string;
+  desc?: string | null;
+  /** "name" sets the title in the sans (work entries, series titles). */
+  variant?: "title" | "name";
+  /** Render the title as an h3 (work entries). */
+  heading?: boolean;
+  as?: "li" | "div";
+}
+
+const {
+  title,
+  href,
+  date,
+  meta,
+  desc,
+  variant = "title",
+  heading = false,
+  as: Tag = "li",
+} = Astro.props;
+const titleClass =
+  variant === "name"
+    ? "font-sans text-nav/7 font-semibold tracking-[-0.005em]"
+    : "text-lg/normal";
+const TitleTag = heading ? "h3" : "div";
+const sideClass =
+  "font-sans text-sm text-muted tabular-nums md:text-right md:whitespace-nowrap";
+---
+
+<Tag
+  class="grid grid-cols-1 items-baseline gap-x-6 md:grid-cols-[minmax(0,1fr)_auto]"
+>
+  <TitleTag class={titleClass}>
+    {href ? <a href={href}>{title}</a> : title}
+  </TitleTag>
+  {
+    date ? (
+      <time class={sideClass} datetime={isoDate(date)}>
+        {formatDate(date)}
+      </time>
+    ) : (
+      meta && <span class={sideClass}>{meta}</span>
+    )
+  }
+  {desc && <p class="text-desc text-muted md:col-span-full">{desc}</p>}
+  {
+    Astro.slots.has("default") && (
+      <div class="md:col-span-full">
+        <slot />
+      </div>
+    )
+  }
+</Tag>

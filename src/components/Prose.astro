@@ -1,0 +1,19 @@
+---
+// Portable text from the CMS, set as reading prose.
+import type { PortableTextBlock } from "emdash";
+import { PortableText } from "emdash/ui";
+
+interface Props {
+  value: PortableTextBlock[] | undefined;
+  class?: string;
+}
+const { value, class: className } = Astro.props;
+---
+
+{
+  value?.length ? (
+    <div class:list={["prose measure", className]}>
+      <PortableText value={value} />
+    </div>
+  ) : null
+}

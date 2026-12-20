@@ -1,1 +1,152 @@
 @import "tailwindcss";
+
+/* Design tokens. Utilities: bg-page, text-ink, text-muted, border-rule,
+   decoration-seam, text-accent, bg-mat; font-sans, font-serif; text-body,
+   text-statement, text-desc, text-nav; md: (720px) and lg: (1180px). */
+@theme {
+  --color-*: initial;
+  --color-page: #f0ece9;
+  --color-ink: #2a201d;
+  --color-muted: #6b5a53;
+  --color-seam: #d9d1cc;
+  --color-rule: #c4b8b1;
+  --color-accent: #2f5190;
+  --color-mat: #e4ddd9;
+
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-mono:
+    ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-body: 1.1875rem;
+  --text-body--line-height: 1.55;
+  --text-statement: 1.3125rem;
+  --text-statement--line-height: 1.5;
+  --text-desc: 1.0625rem;
+  --text-desc--line-height: 1.5;
+  --text-nav: 0.9375rem;
+  --text-nav--line-height: 1.6;
+
+  --breakpoint-*: initial;
+  --breakpoint-md: 45rem;
+  --breakpoint-lg: 73.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: #000000;
+    --color-ink: #ededed;
+    --color-muted: #a1a1a1;
+    --color-seam: #262626;
+    --color-rule: #404040;
+    --color-accent: #93acdc;
+    --color-mat: #141414;
+  }
+}
+
+/* The frame: side column | text | margin column.
+   11 + 3.5 + 36 + 3 + 14 = 67.5rem at >=1180px. */
+:root {
+  color-scheme: light dark;
+  --side: 11rem;
+  --sgap: 3.5rem;
+  --text: 36rem;
+  --mgap: 3rem;
+  --marg: 14rem;
+  --frame: 67.5rem;
+  --gutter: 2rem;
+  /* distance from the frame to the window edge, for photos that run off the page */
+  --edge: max(var(--gutter), (100vw - var(--frame)) / 2);
+}
+@media (width < 73.75rem) {
+  :root {
+    --side: 10rem;
+    --sgap: 2.5rem;
+    --frame: 48.5rem;
+  }
+}
+@media (width < 45rem) {
+  :root {
+    --gutter: 1.25rem;
+  }
+}
+
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-page px-(--gutter) font-serif text-body text-ink;
+    font-optical-sizing: auto;
+    overflow-x: clip;
+    @variant max-md {
+      font-size: 1.125rem;
+    }
+  }
+  a {
+    @apply underline decoration-seam decoration-1 underline-offset-[0.22em] hover:decoration-accent;
+  }
+  :focus-visible {
+    @apply rounded-[1px] outline-2 outline-offset-3 outline-accent;
+  }
+}
+
+@layer components {
+  /* Page grid: side column beside header and main; one column on phones */
+  .frame {
+    display: grid;
+    max-width: var(--frame);
+    margin-inline: auto;
+    padding-top: clamp(2rem, 5vw, 4.5rem);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "main" "side" "foot";
+    @variant md {
+      grid-template-columns: var(--side) minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas: "side head" "side main" ". foot";
+      column-gap: var(--sgap);
+    }
+  }
+
+  /* Text column width; wide things opt out */
+  .measure {
+    max-width: var(--text);
+  }
+
+  /* The home lead photograph: from the frame's left edge across the side
+     column and off the right edge of the window; edge to edge on phones. */
+  .lead {
+    margin-inline: calc(-1 * var(--gutter));
+    @variant md {
+      margin-left: calc(-1 * (var(--side) + var(--sgap)));
+      margin-right: calc(-1 * var(--edge));
+    }
+  }
+
+  /* A work entry's photo hangs in the margin column at >=1180px: floated out
+     of the text column, so it never sets the entry's height. Consecutive
+     photos stack (clear) instead of overlapping. Below 1180px it folds under
+     its entry. */
+  .margin-photo {
+    @variant lg {
+      float: right;
+      clear: right;
+      width: 12rem;
+      margin-right: calc(-1 * (var(--mgap) + 12rem));
+      margin-top: 0.45rem;
+    }
+  }
+
+  .prose > * + * {
+    margin-top: 1.1em;
+  }
+  .prose {
+    line-height: 1.65;
+  }
+}
