@@ -26,6 +26,10 @@ if (phone?.width && phone.height) {
   });
   source = { srcset: img.srcSet.attribute, width, height };
 }
+// Cropped square on phones, a landscape photo is drawn wider than the screen.
+const phoneVw = source
+  ? 100
+  : Math.round(100 * Math.max(1, (image.width ?? 1) / (image.height ?? 1)));
 ---
 
 <picture>
@@ -43,7 +47,7 @@ if (phone?.width && phone.height) {
   <Photo
     image={image}
     width={1600}
-    sizes="(width < 45rem) 100vw, calc(100vw - 11rem)"
+    sizes={`(width < 45rem) ${phoneVw}vw, calc(100vw - 11rem)`}
     priority
     class:list={[
       "w-full",
