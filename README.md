@@ -34,12 +34,17 @@ To reset local data, stop the dev server and delete `.cloudflare/state/`. The ne
 
 ## Pages
 
-- `src/layouts/Base.astro` is the frame: head tags, breadcrumb title, nav, side column, footer. Props: `title` (omit on home), `description`, `image` (og:image), `jsonLd`, `sideOmit` (`"writing"`/`"photos"` blocks the page already shows), `ogType`, `noindex`.
-- Query content through `src/lib/content.ts` in the page's frontmatter. Each helper passes EmDash's cache hint to Astro's route cache (Cloudflare provider), and the layout caches pages for an hour; EmDash purges by collection tag on every edit. Response headers go out at the layout's first `await`, so hints from queries in components are lost.
+- `src/layouts/Base.astro` is the frame: head tags, breadcrumb title, nav, side column, footer. Props: `title` (omit on home), `description`, `image` (og:image, served as a 1200px-wide JPEG rendition with its width, height and alt), `jsonLd`, `sideOmit` (`"writing"`/`"photos"` blocks the page already shows), `ogType`, `published`/`modified` (article times, posts), `noindex`.
+- Query content through `src/lib/content.ts` in the page's frontmatter. Each helper passes EmDash's cache hint to Astro's route cache (Cloudflare provider), and the layout caches pages for an hour; EmDash purges by collection tag on every edit. Response headers go out at the layout's first `await`, so hints from queries in components are lost. `getPost`/`getOneSeries` return published entries only; a page rewrites to `/404` when they return nothing.
 - Render images with `src/components/Photo.astro` (EmDash's `Image` with width/height, `sizes`, fixed widths, lazy unless `priority`).
-- Design tokens live in `src/styles/global.css` (`@theme`): colours `page`, `ink`, `muted`, `seam`, `rule`, `accent`, `mat`; breakpoints `md` (720px) and `lg` (1180px). `.frame`, `.measure`, `.lead`, `.margin-photo` and `.prose` are the few component classes.
+- `src/components/Prose.astro` renders portable text with two overrides: image blocks go through Photo (`PostImage.astro`; alignment `wide` or `full` runs into the margin column), code blocks with a language through Shiki via Astro's `Code` (`CodeBlock.astro`, GitHub light and dark themes).
+- Design tokens live in `src/styles/global.css` (`@theme`): colours `page`, `ink`, `muted`, `seam`, `rule`, `accent`, `mat`; breakpoints `md` (720px) and `lg` (1180px). `.frame`, `.measure`, `.lead`, `.margin-photo`, `.prose` and the contact sheet (`.sheet`, `.frames`, `.shot`) are the few component classes.
+- Writing and photos indexes group by Jakarta year (`src/lib/archive.ts`).
+- The contact sheet (`/photos/[slug]`): `sheetFrames` in `src/lib/photos.ts` orders frames (by `takenAt` when every frame has one, else as stored), numbers them and gives each its aspect ratio. In CSS each frame is as wide as its aspect ratio at a row height set from the sheet's width (about three 3:2 frames a row, two below 600px, where a panorama takes its own row). A row grows at most 10% to fill; the last row never grows.
+- The photo viewer is the only client script: `src/components/Viewer.astro` (the `<dialog>`) and `src/scripts/viewer.ts`. Frames are links to a large rendition marked `data-viewer-index`; without JS they open the image. The URL never changes. The caption lines come from `frameInfo` in `src/lib/photos.ts`.
 - Every block hides itself when it has no content; the site renders with an empty database.
-- EmDash serves `/sitemap.xml` (collections with `seo` support); `src/pages/sitemap-pages.xml.ts` lists the fixed pages and `src/pages/robots.txt.ts` names both.
+- EmDash serves `/sitemap.xml` (collections with `seo` support: posts and series); `src/pages/sitemap-pages.xml.ts` lists the fixed pages and `src/pages/robots.txt.ts` names both. `src/pages/rss.xml.astro` is the RSS feed with full post content; it is a partial page so Astro adds no doctype, and tags Astro's parser can't take (`<link>`, `content:encoded`) are written as strings.
+- `public/favicon.svg` is an ink square that follows the colour scheme.
 
 ## EXIF plugin
 
