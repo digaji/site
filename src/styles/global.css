@@ -129,10 +129,10 @@
     }
   }
 
-  /* A work entry's photo hangs in the margin column at >=1180px: floated out
-     of the text column, so it never sets the entry's height. Consecutive
-     photos stack (clear) instead of overlapping. Below 1180px it folds under
-     its entry. */
+  /* A work entry's photo hangs in the margin column at >=1180px, floated
+     out of the text column. The entry (flow-root) grows to hold it, so each
+     photo starts at its own entry's top and never overlaps the next. Below
+     1180px it folds under its entry. */
   .margin-photo {
     @variant lg {
       float: right;
