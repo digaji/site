@@ -17,10 +17,10 @@
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/react": "^7.1.10",
-    "@emdash-cms/cloudflare": "^1.7.1",
+    "@emdash-cms/cloudflare": "^1.8.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.1",
-    "emdash": "^1.7.1",
+    "emdash": "^1.8.0",
     "exifreader": "^4.58.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

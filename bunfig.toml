@@ -1,2 +1,12 @@
 [install]
 minimumReleaseAge = 604800
+# EmDash 1.8.0 and the internal packages it pins, taken early on purpose
+minimumReleaseAgeExcludes = [
+  "emdash@1.8.0",
+  "@emdash-cms/cloudflare@1.8.0",
+  "@emdash-cms/admin@1.8.0",
+  "@emdash-cms/auth@1.8.0",
+  "@emdash-cms/blocks@1.8.0",
+  "@emdash-cms/gutenberg-to-portable-text@1.8.0",
+  "@emdash-cms/internal-utils@0.1.0",
+]
