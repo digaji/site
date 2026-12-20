@@ -59,7 +59,9 @@ if (
 
 const side = await getSide(Astro, sideOmit);
 const site = Astro.site ?? Astro.url;
-const canonical = new URL(Astro.url.pathname, site).href;
+// One URL per page: /work/ also renders, but points to /work.
+const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, "$1"), site)
+  .href;
 const current = currentNav(Astro.url.pathname);
 const isHome = Astro.url.pathname === "/";
 const TitleTag = ownHeading ? "p" : "h1";

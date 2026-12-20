@@ -36,7 +36,7 @@ const image = first?.asset
   : settings?.lead_photo;
 
 const site = Astro.site ?? Astro.url;
-const url = new URL(Astro.url.pathname, site).href;
+const url = new URL(`/writing/${slug}`, site).href;
 const description = post.summary || post.title;
 const jsonLd = [
   {
