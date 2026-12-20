@@ -7,60 +7,66 @@ import { getEmDashCollection, getEmDashEntry, type CacheHint } from "emdash";
 
 import { sideThumbs } from "@/lib/photos";
 
-type Astro = Pick<AstroGlobal, "cache">;
+type Astro = Pick<AstroGlobal, "cache" | "locals">;
 
-function hint(astro: Astro, cacheHint: CacheHint) {
-  if (astro.cache?.enabled) astro.cache.set(cacheHint);
+// A failed query renders as an empty block, but the page must not be cached
+// that way: the layout reads `queryFailed` and skips its own cache rule.
+function hint(astro: Astro, result: { cacheHint: CacheHint; error?: Error }) {
+  if (result.error) {
+    console.error(result.error);
+    astro.locals.queryFailed = true;
+    if (astro.cache?.enabled) astro.cache.set(false);
+  } else if (astro.cache?.enabled && !astro.locals.queryFailed) {
+    astro.cache.set(result.cacheHint);
+  }
 }
 
 /** The single `settings` entry, or undefined before the owner creates it. */
 export async function getSettings(astro: Astro) {
-  const { entries, cacheHint } = await getEmDashCollection("settings", {
-    limit: 1,
-  });
-  hint(astro, cacheHint);
-  return entries[0]?.data;
+  const result = await getEmDashCollection("settings", { limit: 1 });
+  hint(astro, result);
+  return result.entries[0]?.data;
 }
 
 /** Newest published posts first. */
 export async function getPosts(astro: Astro, limit?: number) {
-  const { entries, cacheHint } = await getEmDashCollection("posts", {
+  const result = await getEmDashCollection("posts", {
     limit,
     orderBy: { published_at: "desc" },
   });
-  hint(astro, cacheHint);
-  return entries.map((e) => e.data);
+  hint(astro, result);
+  return result.entries.map((e) => e.data);
 }
 
 /** Newest series first, by the series date. */
 export async function getSeries(astro: Astro, limit?: number) {
-  const { entries, cacheHint } = await getEmDashCollection("series", {
+  const result = await getEmDashCollection("series", {
     limit,
     orderBy: { date: "desc", published_at: "desc" },
   });
-  hint(astro, cacheHint);
-  return entries.map((e) => e.data);
+  hint(astro, result);
+  return result.entries.map((e) => e.data);
 }
 
 /** One published post by slug, or undefined (drafts only show in preview). */
 export async function getPost(astro: Astro, slug: string) {
-  const { entry, cacheHint } = await getEmDashEntry("posts", slug);
-  hint(astro, cacheHint);
-  return entry?.data;
+  const result = await getEmDashEntry("posts", slug);
+  hint(astro, result);
+  return result.entry?.data;
 }
 
 /** One series by slug, or undefined. */
 export async function getOneSeries(astro: Astro, slug: string) {
-  const { entry, cacheHint } = await getEmDashEntry("series", slug);
-  hint(astro, cacheHint);
-  return entry?.data;
+  const result = await getEmDashEntry("series", slug);
+  hint(astro, result);
+  return result.entry?.data;
 }
 
 /** Every work entry (the page sorts and groups them). */
 export async function getWork(astro: Astro) {
-  const { entries, cacheHint } = await getEmDashCollection("work");
-  hint(astro, cacheHint);
-  return entries.map((e) => e.data);
+  const result = await getEmDashCollection("work");
+  hint(astro, result);
+  return result.entries.map((e) => e.data);
 }
 
 /** What the side column shows, leaving out blocks the page already has. */

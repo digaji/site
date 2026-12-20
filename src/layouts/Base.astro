@@ -50,7 +50,11 @@ const {
 // then, so cache hints from queries after that point (in a layout or a
 // component) are lost. Pages query in their own frontmatter; the side column
 // and header read these three collections, tagged here up front.
-if (Astro.cache?.enabled && Astro.response.status === 200)
+if (
+  Astro.cache?.enabled &&
+  Astro.response.status === 200 &&
+  !Astro.locals.queryFailed
+)
   Astro.cache.set({ maxAge: 3600, tags: ["settings", "posts", "series"] });
 
 const side = await getSide(Astro, sideOmit);
