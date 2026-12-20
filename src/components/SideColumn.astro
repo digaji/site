@@ -44,9 +44,9 @@ const portraitOnly = posts.length === 0 && thumbs.length === 0;
           <SectionLabel id="side-writing">Writing</SectionLabel>
           <ul class="grid gap-1 font-serif text-base/normal">
             {posts.map((p) => (
-              <li class="truncate">
+              <li class="min-w-0">
                 <a
-                  class="no-underline hover:underline"
+                  class="block truncate no-underline hover:underline"
                   href={`/writing/${p.slug}`}
                 >
                   {p.title}
