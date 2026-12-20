@@ -1,0 +1,43 @@
+---
+// A row of frames from a series, each as wide as its aspect ratio, linking
+// to the series (home and the photos index). Phones show the first three.
+import type { MediaValue } from "emdash";
+
+import Photo from "@/components/Photo.astro";
+
+interface Props {
+  frames: { image: MediaValue }[];
+  href: string;
+  label: string;
+}
+const { frames, href, label } = Astro.props;
+const aspect = (i: MediaValue) => (i.width ?? 3) / (i.height ?? 2);
+const sum = (fs: Props["frames"]) =>
+  fs.reduce((t, f) => t + aspect(f.image), 0);
+const total = sum(frames);
+const phoneTotal = sum(frames.slice(0, 3));
+// Each frame's width: its share of the main column (53rem from 1180px,
+// 36rem from 720px, the window less the gutters on phones).
+const sizes = (a: number) =>
+  `(width < 45rem) ${((100 * a) / phoneTotal).toFixed(1)}vw, (width < 73.75rem) ${Math.round((576 * a) / total)}px, ${Math.round((848 * a) / total)}px`;
+---
+
+<ul class="mt-4 flex gap-1" aria-label={label}>
+  {
+    frames.map((f) => (
+      <li
+        class="min-w-0 basis-0 bg-mat max-md:nth-[n+4]:hidden"
+        style={`flex-grow: ${aspect(f.image)}`}
+      >
+        <a href={href} class="block">
+          <Photo
+            image={f.image}
+            width={Math.round((848 * aspect(f.image)) / total)}
+            sizes={sizes(aspect(f.image))}
+            class="w-full"
+          />
+        </a>
+      </li>
+    ))
+  }
+</ul>

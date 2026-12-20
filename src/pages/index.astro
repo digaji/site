@@ -1,8 +1,8 @@
 ---
 import LeadPhoto from "@/components/LeadPhoto.astro";
-import Photo from "@/components/Photo.astro";
 import Row from "@/components/Row.astro";
 import SectionLabel from "@/components/SectionLabel.astro";
+import Strip from "@/components/Strip.astro";
 import Base from "@/layouts/Base.astro";
 import { getPosts, getSeries, getSettings } from "@/lib/content";
 import { pickFrames } from "@/lib/photos";
@@ -107,26 +107,11 @@ const jsonLd = [
           />
         </div>
         {frames.length > 0 && (
-          <ul
-            class="mt-4 flex gap-1"
-            aria-label={`Frames from ${series.title}`}
-          >
-            {frames.map((f) => (
-              <li
-                class="min-w-0 basis-0 bg-mat max-md:nth-[n+4]:hidden"
-                style={`flex-grow: ${(f.image.width ?? 3) / (f.image.height ?? 2)}`}
-              >
-                <a href={`/photos/${series.slug}`} class="block">
-                  <Photo
-                    image={f.image}
-                    width={320}
-                    sizes="(width < 45rem) 33vw, 160px"
-                    class="w-full"
-                  />
-                </a>
-              </li>
-            ))}
-          </ul>
+          <Strip
+            frames={frames}
+            href={`/photos/${series.slug}`}
+            label={`Frames from ${series.title}`}
+          />
         )}
       </section>
     )
