@@ -1,21 +1,25 @@
-# build output
-dist/
-
-# generated types
-.astro/
-
 # dependencies
 node_modules/
 
-# logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
+# build output and generated files
+dist/
+.astro/
+.cloudflare/
+.wrangler/
+.emdash/
 
-# environment variables
+# secrets
 .env
-.env.production
+.env.*
+.dev.vars
+.dev.vars.*
+
+# logs
+*.log
 
 # macOS-specific files
 .DS_Store
+
+# local-only design mockups and photo fixtures
+mockups/
+.fixtures/
