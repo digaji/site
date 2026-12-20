@@ -1,14 +1,150 @@
 ---
-import "@/styles/global.css";
+import LeadPhoto from "@/components/LeadPhoto.astro";
+import Photo from "@/components/Photo.astro";
+import Row from "@/components/Row.astro";
+import SectionLabel from "@/components/SectionLabel.astro";
+import Base from "@/layouts/Base.astro";
+import { getPosts, getSeries, getSettings } from "@/lib/content";
+import { pickFrames } from "@/lib/photos";
+import { ELSEWHERE, SITE_NAME } from "@/lib/site";
+
+const [settings, posts, [series]] = await Promise.all([
+  getSettings(Astro),
+  getPosts(Astro, 3),
+  getSeries(Astro, 1),
+]);
+const lead = settings?.lead_photo;
+const frames = series
+  ? pickFrames(series.photos ?? [], 6, lead ? [lead.id] : [])
+  : [];
+const frameCount = series?.photos?.length ?? 0;
+
+const site = Astro.site?.href ?? Astro.url.origin;
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: site,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: SITE_NAME,
+    url: site,
+    sameAs: ELSEWHERE.map((l) => l.href),
+  },
+];
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Site</title>
-  </head>
-  <body class="p-8">
-    <h1 class="text-2xl font-bold">Site</h1>
-  </body>
-</html>
+<Base
+  description={settings?.statement ?? `${SITE_NAME}’s personal site.`}
+  image={lead}
+  jsonLd={jsonLd}
+  sideOmit={["writing", "photos"]}
+>
+  {
+    settings?.statement && (
+      <p class="max-w-132 text-statement max-md:text-body">
+        {settings.statement}
+      </p>
+    )
+  }
+
+  {
+    lead && (
+      <figure class="lead mt-[clamp(2.5rem,5vw,4rem)]">
+        <LeadPhoto image={lead} phone={settings?.lead_photo_phone} />
+        {settings?.lead_caption && (
+          <figcaption class="px-(--gutter) pt-2.5 text-base/[1.45] text-muted italic max-md:text-nav md:px-0">
+            {settings.lead_caption}
+          </figcaption>
+        )}
+      </figure>
+    )
+  }
+
+  {
+    posts.length > 0 && (
+      <section
+        aria-labelledby="writing"
+        class="measure mt-[clamp(3.5rem,6vw,5rem)] first:mt-2"
+      >
+        <SectionLabel id="writing">Writing</SectionLabel>
+        <ul class="grid gap-5">
+          {posts.map((p) => (
+            <Row
+              title={p.title}
+              href={`/writing/${p.slug}`}
+              date={p.publishedAt}
+              desc={p.summary}
+            />
+          ))}
+        </ul>
+        <p class="mt-5 font-sans text-sm">
+          <a href="/writing" class="text-muted hover:text-ink">
+            All writing
+          </a>
+        </p>
+      </section>
+    )
+  }
+
+  {
+    series && (
+      <section aria-labelledby="photos" class="mt-15 first:mt-2">
+        <div class="measure">
+          <SectionLabel id="photos">Photos</SectionLabel>
+          <Row
+            as="div"
+            variant="name"
+            title={series.title}
+            href={`/photos/${series.slug}`}
+            date={series.date}
+            desc={[series.note, frameCount > 0 && `${frameCount} frames.`]
+              .filter(Boolean)
+              .join(" ")}
+          />
+        </div>
+        {frames.length > 0 && (
+          <ul
+            class="mt-4 flex gap-1"
+            aria-label={`Frames from ${series.title}`}
+          >
+            {frames.map((f) => (
+              <li
+                class="min-w-0 basis-0 bg-mat max-md:nth-[n+4]:hidden"
+                style={`flex-grow: ${(f.image.width ?? 3) / (f.image.height ?? 2)}`}
+              >
+                <a href={`/photos/${series.slug}`} class="block">
+                  <Photo
+                    image={f.image}
+                    width={320}
+                    sizes="(width < 45rem) 33vw, 160px"
+                    class="w-full"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )
+  }
+
+  {
+    settings?.now && (
+      <p class="measure mt-15 text-desc text-muted first:mt-2">
+        {settings.now} The longer version is under{" "}
+        <a href="/work" class="text-ink">
+          Work
+        </a>{" "}
+        and{" "}
+        <a href="/about" class="text-ink">
+          About
+        </a>
+        .
+      </p>
+    )
+  }
+</Base>

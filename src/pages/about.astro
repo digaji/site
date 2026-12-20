@@ -1,0 +1,46 @@
+---
+import Photo from "@/components/Photo.astro";
+import Prose from "@/components/Prose.astro";
+import Base from "@/layouts/Base.astro";
+import { getSettings } from "@/lib/content";
+import { plainText } from "@/lib/format";
+import { mediaPath } from "@/lib/media";
+import { ELSEWHERE, SITE_NAME } from "@/lib/site";
+
+const settings = await getSettings(Astro);
+const portrait = settings?.portrait;
+const text = plainText(settings?.about);
+const description =
+  text.length > 160
+    ? `${text.slice(0, 157).replace(/\s+\S*$/, "")}…`
+    : text || `About ${SITE_NAME}.`;
+const site = Astro.site ?? Astro.url;
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: SITE_NAME,
+  url: site.href,
+  sameAs: ELSEWHERE.map((l) => l.href),
+  ...(portrait && { image: new URL(mediaPath(portrait), site).href }),
+};
+---
+
+<Base
+  title="About"
+  description={description}
+  image={portrait}
+  jsonLd={[person]}
+>
+  {
+    portrait && (
+      <Photo
+        image={portrait}
+        alt={portrait.alt || SITE_NAME}
+        width={160}
+        sizes="10rem"
+        class="mb-8 aspect-4/5 w-40 object-cover object-[50%_20%] md:hidden"
+      />
+    )
+  }
+  <Prose value={settings?.about} />
+</Base>

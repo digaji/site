@@ -1,0 +1,62 @@
+---
+import Photo from "@/components/Photo.astro";
+import Prose from "@/components/Prose.astro";
+import Row from "@/components/Row.astro";
+import SectionLabel from "@/components/SectionLabel.astro";
+import Base from "@/layouts/Base.astro";
+import { getWork } from "@/lib/content";
+import { yearRange } from "@/lib/format";
+import { groupWork } from "@/lib/work";
+
+const groups = groupWork(await getWork(Astro));
+const summary = (w: { position?: string; summary?: string }) =>
+  [w.position && `${w.position}.`, w.summary].filter(Boolean).join(" ");
+---
+
+<Base
+  title="Work"
+  description="Roles, projects, community work and education of Jason Jeremy Wijadi."
+>
+  {
+    groups.map((g, i) => (
+      <section
+        aria-labelledby={g.kind}
+        class:list={["measure", i > 0 ? "mt-15" : "mt-2"]}
+      >
+        <SectionLabel id={g.kind}>{g.label}</SectionLabel>
+        <ul>
+          {g.items.map((w) => (
+            <li class="flex flex-col not-first:mt-5 lg:block">
+              {w.photo && (
+                <figure class="margin-photo order-last max-lg:mt-3.5 max-lg:w-64 max-lg:max-w-full">
+                  <Photo
+                    image={w.photo}
+                    width={256}
+                    sizes="(width < 73.75rem) 16rem, 12rem"
+                    class="max-h-48 w-auto max-w-full"
+                  />
+                  {w.photo_caption && (
+                    <figcaption class="pt-2 text-nav/[1.4] text-muted italic">
+                      {w.photo_caption}
+                    </figcaption>
+                  )}
+                </figure>
+              )}
+              <Row
+                as="div"
+                heading
+                variant="name"
+                title={w.name}
+                href={w.link}
+                meta={yearRange(w)}
+                desc={summary(w)}
+              >
+                <Prose value={w.body} class="mt-3 text-desc" />
+              </Row>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Base>
