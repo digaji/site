@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
-import { formatDate, isoDate, plainText, yearRange } from "./format";
+import {
+  formatDate,
+  formatDay,
+  formatLongDate,
+  isoDate,
+  plainText,
+  yearRange,
+} from "./format";
 
 describe("formatDate", () => {
   test("writes day, short month and year", () => {
@@ -51,5 +58,19 @@ describe("plainText", () => {
   test("skips non-text blocks and empty values", () => {
     expect(plainText([{ _type: "image" }, block("Text.")])).toBe("Text.");
     expect(plainText(undefined)).toBe("");
+  });
+});
+
+describe("formatDay", () => {
+  test("writes day and short month, for rows under a year label", () => {
+    expect(formatDay("2026-12-14T09:00:00Z")).toBe("14 Dec");
+    expect(formatDay("2026-10-31T18:30:00Z")).toBe("1 Nov");
+  });
+});
+
+describe("formatLongDate", () => {
+  test("writes the month in full", () => {
+    expect(formatLongDate("2026-08-20T09:00:00Z")).toBe("20 August 2026");
+    expect(formatLongDate("2026-10-31T18:30:00Z")).toBe("1 November 2026");
   });
 });

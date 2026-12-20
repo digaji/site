@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { pickFrames, sideThumbs } from "./photos";
+import { frameInfo, pickFrames, sheetFrames, sideThumbs } from "./photos";
 
 const row = (id: string, pick = false) => ({ image: { id }, pick });
 const ids = (rows: { image: { id: string } }[]) => rows.map((r) => r.image.id);
@@ -51,5 +51,117 @@ describe("sideThumbs", () => {
   test("returns nothing without series or photos", () => {
     expect(sideThumbs([], 4)).toEqual([]);
     expect(sideThumbs([{ slug: "x", photos: undefined }], 4)).toEqual([]);
+  });
+});
+
+describe("sheetFrames", () => {
+  const img = (id: string, width = 1600, height = 1067) => ({
+    id,
+    width,
+    height,
+  });
+  const at = (id: string, takenAt: string | null) => ({
+    image: img(id),
+    takenAt,
+  });
+  const order = (rows: { image: { id: string } }[]) =>
+    rows.map((r) => r.image.id);
+
+  test("sorts by capture time when every frame has one", () => {
+    const rows = [
+      at("b", "2026-11-01T14:13:37"),
+      at("a", "2026-11-01T13:19:07"),
+      at("c", "2026-11-01T15:38:06+07:00"),
+    ];
+    expect(order(sheetFrames(rows))).toEqual(["a", "b", "c"]);
+  });
+
+  test("keeps the stored order when any frame lacks a capture time", () => {
+    const rows = [
+      at("b", "2026-11-01T14:13:37"),
+      at("a", null),
+      at("c", "2026-11-01T13:00:00"),
+    ];
+    expect(order(sheetFrames(rows))).toEqual(["b", "a", "c"]);
+  });
+
+  test("numbers frames from 01 after ordering, with the time as HH:MM", () => {
+    const rows = [
+      at("b", "2026-11-01T14:13:37"),
+      at("a", "2026-11-01T13:19:07"),
+    ];
+    expect(sheetFrames(rows).map((f) => [f.no, f.time])).toEqual([
+      ["01", "13:19"],
+      ["02", "14:13"],
+    ]);
+    expect(sheetFrames([at("x", null)])[0].time).toBeUndefined();
+  });
+
+  test("gives each frame its aspect ratio and marks panoramas", () => {
+    const rows = [
+      { image: img("l", 1600, 1067) },
+      { image: img("p", 1067, 1600) },
+      { image: img("w", 6192, 2635) },
+      { image: { id: "unknown" } },
+    ];
+    const frames = sheetFrames(rows);
+    expect(frames.map((f) => Number(f.aspect.toFixed(3)))).toEqual([
+      1.5, 0.667, 2.35, 1.5,
+    ]);
+    expect(frames.map((f) => f.panorama)).toEqual([false, false, true, false]);
+  });
+
+  test("skips rows without an image", () => {
+    const rows = [at("a", null), { image: undefined, takenAt: null }];
+    expect(order(sheetFrames(rows))).toEqual(["a"]);
+  });
+});
+
+describe("frameInfo", () => {
+  const full = {
+    caption: "Volunteers posing by windows",
+    location: "Jakarta",
+    takenAt: "2026-11-01T14:13:37",
+    camera: "Nikon Z f",
+    lens: "NIKKOR Z 40mm f/2",
+    aperture: "f/2.8",
+    shutter: "1/200 s",
+    iso: 800,
+    focalLength: "40 mm",
+  };
+
+  test("writes caption, place and time, gear and one exposure line", () => {
+    expect(frameInfo(full)).toEqual({
+      caption: "Volunteers posing by windows",
+      place: ["Jakarta", "1 November 2026, 14:13"],
+      gear: ["Nikon Z f, NIKKOR Z 40mm f/2", "f/2.8, 1/200 s, ISO 800, 40 mm"],
+    });
+  });
+
+  test("omits anything empty without leaving separators", () => {
+    expect(
+      frameInfo({
+        caption: "",
+        location: null,
+        takenAt: "2026-11-01T14:13:37",
+        camera: null,
+        lens: "GR IV LENS 18.3mm F2.8",
+        aperture: "f/2.8",
+        shutter: "",
+        iso: null,
+        focalLength: "18.3 mm",
+      }),
+    ).toEqual({
+      caption: "",
+      place: ["1 November 2026, 14:13"],
+      gear: ["GR IV LENS 18.3mm F2.8", "f/2.8, 18.3 mm"],
+    });
+    expect(frameInfo({})).toEqual({ caption: "", place: [], gear: [] });
+  });
+
+  test("a capture date without a time gives the date alone", () => {
+    expect(frameInfo({ takenAt: "2026-11-01" }).place).toEqual([
+      "1 November 2026",
+    ]);
   });
 });

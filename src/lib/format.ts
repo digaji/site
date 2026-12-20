@@ -1,4 +1,8 @@
-const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+export const MONTHS_LONG =
+  "January February March April May June July August September October November December".split(
+    " ",
+  );
+const MONTHS = MONTHS_LONG.map((m) => m.slice(0, 3));
 // Dates read in Jakarta time (UTC+7, no daylight saving).
 const OFFSET_MS = 7 * 60 * 60 * 1000;
 
@@ -10,6 +14,18 @@ function jakarta(date: Date | string): Date {
 export function formatDate(date: Date | string): string {
   const d = jakarta(date);
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+/** "14 Dec", for rows under a year label */
+export function formatDay(date: Date | string): string {
+  const d = jakarta(date);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+
+/** "14 December 2026" */
+export function formatLongDate(date: Date | string): string {
+  const d = jakarta(date);
+  return `${d.getUTCDate()} ${MONTHS_LONG[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
 /** "2026-12-14", for `<time datetime>` */
