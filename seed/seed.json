@@ -6,7 +6,7 @@
       "slug": "posts",
       "label": "Writing",
       "labelSingular": "Post",
-      "supports": ["drafts", "revisions"],
+      "supports": ["drafts", "revisions", "seo"],
       "urlPattern": "/writing/{slug}",
       "fields": [
         {
@@ -56,6 +56,7 @@
       "slug": "series",
       "label": "Photos",
       "labelSingular": "Series",
+      "supports": ["seo"],
       "urlPattern": "/photos/{slug}",
       "fields": [
         {
