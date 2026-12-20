@@ -26,4 +26,12 @@ The site runs at http://localhost:4321 and the CMS admin at `/_emdash/admin/`. L
 | `bun run test`         | Run unit tests with `bun test`          |
 | `bun run check`        | Run format:check, lint, typecheck, test |
 
-Collections are defined in `seed/seed.json`. After changing the schema, restart the dev server (it regenerates `emdash-env.d.ts`) or run `bunx emdash types`.
+## Content model
+
+The schema lives in `seed/seed.json` (collections and fields only, no entries): `posts`, `work`, `series` and `settings` (one entry holding the home and about page text). EmDash applies it to an empty database on first start. After changing it, restart the dev server (it regenerates `emdash-env.d.ts`) or run `bunx emdash types`.
+
+To reset local data, stop the dev server and delete `.cloudflare/state/`. The next `bun run dev` starts from an empty D1/R2 and applies the seed again. `/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin` signs in as a dev admin without a passkey (dev server only).
+
+## EXIF plugin
+
+`src/plugins/exif.ts` runs when a `series` entry is saved. For each photo row with an image, it reads the image's EXIF (`src/lib/exif.ts`) and fills in any of `takenAt`, `camera`, `lens`, `aperture`, `shutter`, `iso` and `focalLength` that are empty. It never changes a value already entered, and a file it can't read doesn't stop the save. The test fixtures in `src/lib/__fixtures__/` are synthetic. To regenerate them, run `bun scripts/make-exif-fixtures.ts` (needs ImageMagick).
