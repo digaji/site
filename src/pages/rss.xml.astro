@@ -1,0 +1,66 @@
+---
+// RSS 2.0 of published posts with their full text. A partial page, so Astro
+// adds no doctype and lets the XML through as written.
+export const partial = true;
+import FeedHtml from "@/components/FeedHtml.astro";
+import Prose from "@/components/Prose.astro";
+import { getPosts, getSettings } from "@/lib/content";
+import { xmlEscape } from "@/lib/feed";
+import { SITE_NAME } from "@/lib/site";
+
+if (Astro.cache?.enabled)
+  Astro.cache.set({ maxAge: 3600, tags: ["settings", "posts"] });
+const [posts, settings] = await Promise.all([
+  getPosts(Astro, 50),
+  getSettings(Astro),
+]);
+const origin = (Astro.site ?? Astro.url).origin;
+const self = `${origin}/rss.xml`;
+const updated = posts[0]?.publishedAt;
+Astro.response.headers.set(
+  "Content-Type",
+  "application/rss+xml; charset=utf-8",
+);
+const tag = (name: string, text: string) =>
+  `<${name}>${xmlEscape(text)}</${name}>`;
+const head = `<?xml version="1.0" encoding="UTF-8"?>`;
+const channel = [
+  tag("title", SITE_NAME),
+  tag("link", `${origin}/`),
+  tag("description", settings?.statement ?? `Writing by ${SITE_NAME}.`),
+  tag("language", "en"),
+  `<atom:link href="${xmlEscape(self)}" rel="self" type="application/rss+xml"/>`,
+  updated ? tag("lastBuildDate", updated.toUTCString()) : "",
+].join("");
+const itemHead = (p: (typeof posts)[number]) => {
+  const url = `${origin}/writing/${p.slug}`;
+  return [
+    tag("title", p.title),
+    tag("link", url),
+    `<guid isPermaLink="true">${xmlEscape(url)}</guid>`,
+    p.publishedAt ? tag("pubDate", p.publishedAt.toUTCString()) : "",
+    p.summary ? tag("description", p.summary) : "",
+  ].join("");
+};
+---
+
+<Fragment set:html={head} />
+<rss
+  version="2.0"
+  xmlns:atom="http://www.w3.org/2005/Atom"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+>
+  <channel>
+    <Fragment set:html={channel} />
+    {
+      posts.map((p) => (
+        <item>
+          <Fragment set:html={itemHead(p)} />
+          <FeedHtml origin={origin}>
+            <Prose value={p.body} />
+          </FeedHtml>
+        </item>
+      ))
+    }
+  </channel>
+</rss>

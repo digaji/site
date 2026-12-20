@@ -1,0 +1,12 @@
+---
+// Renders its slot (a post body) as feed-ready HTML in <content:encoded>.
+import { feedHtml } from "@/lib/feed";
+
+interface Props {
+  origin: string;
+}
+const html = feedHtml(await Astro.slots.render("default"), Astro.props.origin);
+const cdata = `<content:encoded><![CDATA[${html.replaceAll("]]>", "]]]]><![CDATA[>")}]]></content:encoded>`;
+---
+
+<Fragment set:html={cdata} />
