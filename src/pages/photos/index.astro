@@ -1,0 +1,75 @@
+---
+import Photo from "@/components/Photo.astro";
+import Row from "@/components/Row.astro";
+import SectionLabel from "@/components/SectionLabel.astro";
+import Base from "@/layouts/Base.astro";
+import { byYear } from "@/lib/archive";
+import { getSeries } from "@/lib/content";
+import { pickFrames } from "@/lib/photos";
+import { SITE_NAME } from "@/lib/site";
+
+const years = byYear(await getSeries(Astro), (s) => s.date ?? s.publishedAt);
+---
+
+<Base
+  title="Photos"
+  description={`Photographs by ${SITE_NAME}.`}
+  sideOmit={["photos"]}
+>
+  {
+    years.map((g, i) => (
+      <section
+        aria-labelledby={`y${g.year}`}
+        class:list={[i > 0 ? "mt-15 max-md:mt-12" : "mt-2"]}
+      >
+        <div class="measure">
+          <SectionLabel id={`y${g.year}`}>{g.year}</SectionLabel>
+        </div>
+        <ul class="grid gap-12">
+          {g.items.map((s) => {
+            const frames = pickFrames(s.photos ?? [], 6);
+            const count = s.photos?.length ?? 0;
+            return (
+              <li>
+                <div class="measure">
+                  <Row
+                    as="div"
+                    variant="name"
+                    title={s.title}
+                    href={`/photos/${s.slug}`}
+                    date={s.date ?? s.publishedAt}
+                    desc={[s.note, count > 0 && `${count} frames.`]
+                      .filter(Boolean)
+                      .join(" ")}
+                  />
+                </div>
+                {frames.length > 0 && (
+                  <ul
+                    class="mt-4 flex gap-1"
+                    aria-label={`Frames from ${s.title}`}
+                  >
+                    {frames.map((f) => (
+                      <li
+                        class="min-w-0 basis-0 bg-mat max-md:nth-[n+4]:hidden"
+                        style={`flex-grow: ${(f.image.width ?? 3) / (f.image.height ?? 2)}`}
+                      >
+                        <a href={`/photos/${s.slug}`} class="block">
+                          <Photo
+                            image={f.image}
+                            width={320}
+                            sizes="(width < 45rem) 33vw, 160px"
+                            class="w-full"
+                          />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))
+  }
+</Base>

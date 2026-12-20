@@ -249,3 +249,85 @@
     }
   }
 }
+
+/* The contact sheet: from the text edge to near the window edge. Frames sit
+   in rows of one height, each as wide as its aspect ratio (--a) makes it:
+   about three 3:2 frames a row, two on narrow sheets, where a panorama takes
+   a row of its own. A row grows at most 10% to fill; the last row never
+   grows (the ::after spacer takes its slack). */
+@layer components {
+  .sheet {
+    container: sheet / inline-size;
+    margin-top: clamp(2.5rem, 4vw, 3.5rem);
+    margin-right: calc(-1 * var(--edge) + clamp(20px, 3vw, 48px));
+    @variant max-md {
+      margin-right: 0;
+    }
+  }
+  .frames {
+    --g: 8px;
+    --h: calc((100cqw - var(--g)) / 3.05);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem var(--g);
+    &::after {
+      content: "";
+      flex: 1000000 1 0;
+    }
+  }
+  @container sheet (width >= 600px) {
+    .frames {
+      --g: 12px;
+      --h: calc((100cqw - 2 * var(--g)) / 4.55);
+      row-gap: 1.375rem;
+    }
+  }
+  .shot {
+    flex: var(--a) 1 calc(var(--a) * var(--h));
+    max-width: calc(var(--a) * var(--h) * 1.1);
+    min-width: 0;
+  }
+  @container sheet (width < 600px) {
+    .shot.pano {
+      flex-basis: 100%;
+      max-width: none;
+    }
+    .shot .cam {
+      display: none;
+    }
+  }
+  .slot {
+    position: relative;
+    display: block;
+    aspect-ratio: var(--a);
+    background: var(--color-mat);
+    cursor: zoom-in;
+  }
+  .pick .slot::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--color-accent);
+  }
+  /* Under each frame, one line: number, time, camera */
+  .data {
+    display: flex;
+    column-gap: 0.55em;
+    overflow: hidden;
+    margin-top: 0.4rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .data .no {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .pick .data .no {
+    color: var(--color-accent);
+  }
+}

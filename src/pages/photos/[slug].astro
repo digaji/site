@@ -1,0 +1,117 @@
+---
+import { getImage } from "astro:assets";
+
+import Photo from "@/components/Photo.astro";
+import Viewer from "@/components/Viewer.astro";
+import Base from "@/layouts/Base.astro";
+import { getOneSeries } from "@/lib/content";
+import { formatLongDate, isoDate } from "@/lib/format";
+import { mediaPath } from "@/lib/media";
+import { frameInfo, sheetFrames } from "@/lib/photos";
+import { SITE_NAME } from "@/lib/site";
+import type { ViewerPhoto } from "@/scripts/viewer";
+
+const series = await getOneSeries(Astro, Astro.params.slug ?? "");
+if (!series) return Astro.rewrite("/404");
+
+// Each frame links to a large rendition (up to 2400px wide); the viewer
+// picks from the same set by its srcset.
+const frames = await Promise.all(
+  sheetFrames(series.photos ?? []).map(async (f) => {
+    const { width, height } = f.image;
+    const original = new URL(mediaPath(f.image), Astro.url.origin).href;
+    if (!width || !height) return { ...f, large: { src: original } };
+    const w = Math.min(2400, width);
+    const img = await getImage({
+      src: original,
+      width: w,
+      height: Math.round((w * height) / width),
+      widths: [960, 1600, 2400].filter((x) => x < w).concat(w),
+    });
+    return { ...f, large: { src: img.src, srcset: img.srcSet.attribute } };
+  }),
+);
+const photos: ViewerPhoto[] = frames.map((f) => ({
+  src: f.large.src,
+  srcset: f.large.srcset,
+  width: f.image.width ?? 3,
+  height: f.image.height ?? 2,
+  alt: f.image.alt ?? "",
+  color: f.image.dominantColor,
+  ...frameInfo(f),
+}));
+const cover = frames.find((f) => f.pick) ?? frames[0];
+const date = series.date ?? series.publishedAt;
+const description =
+  series.note ||
+  `${series.title}, ${frames.length} photographs by ${SITE_NAME}.`;
+---
+
+<Base
+  title={series.title}
+  description={description}
+  image={cover?.image}
+  sideOmit={["photos"]}
+>
+  <div class="measure">
+    <h1
+      class="font-sans text-[1.75rem]/[1.2] font-semibold tracking-[-0.02em] max-md:text-2xl/[1.2]"
+    >
+      {series.title}
+    </h1>
+    {
+      date && (
+        <p class="mt-2 font-sans text-sm text-muted tabular-nums">
+          <time datetime={isoDate(date)}>{formatLongDate(date)}</time>
+        </p>
+      )
+    }
+    {
+      series.note && (
+        <p class="mt-4 max-w-132 text-statement max-md:text-body">
+          {series.note}
+        </p>
+      )
+    }
+  </div>
+
+  {
+    frames.length > 0 && (
+      <section class="sheet" aria-label="Frames">
+        {frames.some((f) => f.pick) && (
+          <p class="sr-only" id="pick-note">
+            My pick of the series.
+          </p>
+        )}
+        <ol class="frames">
+          {frames.map((f, i) => (
+            <li
+              class:list={["shot", f.panorama && "pano", f.pick && "pick"]}
+              style={`--a: ${f.aspect.toFixed(4)}`}
+            >
+              <a
+                class="slot"
+                href={f.large.src}
+                data-viewer-index={i}
+                aria-describedby={f.pick ? "pick-note" : undefined}
+              >
+                <Photo
+                  image={f.image}
+                  width={Math.round(f.aspect * 240)}
+                  sizes={`(width < 45rem) ${f.panorama ? 100 : Math.round(f.aspect * 34)}vw, ${Math.round(f.aspect * 235)}px`}
+                  class="size-full object-cover"
+                />
+              </a>
+              <p class="data">
+                <span class="no">{f.no}</span>
+                {f.time && <time datetime={f.takenAt}>{f.time}</time>}
+                {f.camera && <span class="cam">{f.camera}</span>}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+  {frames.length > 0 && <Viewer photos={photos} />}
+</Base>
