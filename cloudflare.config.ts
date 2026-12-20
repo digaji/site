@@ -2,7 +2,7 @@ import { bindings, defineConfig, exports, triggers } from "cf/config";
 
 export default defineConfig({
   worker: {
-    name: "site",
+    name: "jasonjw-site",
     compatibilityDate: "2026-02-24",
     compatibilityFlags: ["nodejs_compat"],
     entrypoint: "./src/worker.ts",
@@ -18,13 +18,13 @@ export default defineConfig({
     ],
     env: {
       DB: bindings.d1({
-        name: "site",
+        name: "jasonjw-site",
       }),
       MEDIA: bindings.r2({
-        name: "site-media",
+        name: "jasonjw-site-media",
       }),
       EMDASH_ROOMS: bindings.durableObject({
-        worker: "site",
+        worker: "jasonjw-site",
         exportName: "EmDashRoom",
       }),
       // Sandboxed plugins require Worker Loader, available on Workers paid plans. Uncomment to enable:

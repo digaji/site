@@ -88,7 +88,8 @@ if (image?.width && image.height) {
     <title>{docTitle}</title>
     <meta name="description" content={description} />
     {
-      noindex ? (
+      // Preview hostnames (anything but the configured site) stay out of search.
+      noindex || Astro.url.hostname !== Astro.site?.hostname ? (
         <meta name="robots" content="noindex" />
       ) : (
         <link rel="canonical" href={canonical} />
