@@ -40,8 +40,12 @@ describe("pickFrames", () => {
 describe("sideThumbs", () => {
   test("takes covers first from the newest series, then fills from older ones", () => {
     const series = [
-      { slug: "new", photos: [row("n1"), row("n2", true), row("n3")] },
-      { slug: "old", photos: [row("o1"), row("o2")] },
+      {
+        slug: "new",
+        title: "New",
+        photos: [row("n1"), row("n2", true), row("n3")],
+      },
+      { slug: "old", title: "Old", photos: [row("o1"), row("o2")] },
     ];
     expect(sideThumbs(series, 4).map((t) => `${t.slug}/${t.image.id}`)).toEqual(
       ["new/n2", "new/n1", "new/n3", "old/o1"],
@@ -50,7 +54,14 @@ describe("sideThumbs", () => {
 
   test("returns nothing without series or photos", () => {
     expect(sideThumbs([], 4)).toEqual([]);
-    expect(sideThumbs([{ slug: "x", photos: undefined }], 4)).toEqual([]);
+    expect(
+      sideThumbs([{ slug: "x", title: "X", photos: undefined }], 4),
+    ).toEqual([]);
+  });
+
+  test("carries the series title, for alt text when a photo has none", () => {
+    const series = [{ slug: "s", title: "Walks", photos: [row("a")] }];
+    expect(sideThumbs(series, 4)[0].title).toBe("Walks");
   });
 });
 

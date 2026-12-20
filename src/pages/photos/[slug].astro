@@ -19,8 +19,9 @@ if (!series) return Astro.rewrite("/404");
 const frames = await Promise.all(
   sheetFrames(series.photos ?? []).map(async (f) => {
     const { width, height } = f.image;
+    const alt = f.image.alt || f.caption || `Frame ${f.no}`;
     const original = new URL(mediaPath(f.image), Astro.url.origin).href;
-    if (!width || !height) return { ...f, large: { src: original } };
+    if (!width || !height) return { ...f, alt, large: { src: original } };
     const w = Math.min(2400, width);
     const img = await getImage({
       src: original,
@@ -28,7 +29,11 @@ const frames = await Promise.all(
       height: Math.round((w * height) / width),
       widths: [960, 1600, 2400].filter((x) => x < w).concat(w),
     });
-    return { ...f, large: { src: img.src, srcset: img.srcSet.attribute } };
+    return {
+      ...f,
+      alt,
+      large: { src: img.src, srcset: img.srcSet.attribute },
+    };
   }),
 );
 const photos: ViewerPhoto[] = frames.map((f) => ({
@@ -36,7 +41,7 @@ const photos: ViewerPhoto[] = frames.map((f) => ({
   srcset: f.large.srcset,
   width: f.image.width ?? 3,
   height: f.image.height ?? 2,
-  alt: f.image.alt ?? "",
+  alt: f.alt,
   color: f.image.dominantColor,
   ...frameInfo(f),
 }));
@@ -98,6 +103,7 @@ const description =
               >
                 <Photo
                   image={f.image}
+                  alt={f.alt}
                   width={Math.round(f.aspect * 240)}
                   sizes={`(width < 45rem) ${f.panorama ? 100 : Math.round(f.aspect * 34)}vw, ${Math.round(f.aspect * 235)}px`}
                   class="size-full object-cover"

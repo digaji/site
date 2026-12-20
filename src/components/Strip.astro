@@ -32,6 +32,7 @@ const sizes = (a: number) =>
         <a href={href} class="block">
           <Photo
             image={f.image}
+            alt={f.image.alt || label}
             width={Math.round((848 * aspect(f.image)) / total)}
             sizes={sizes(aspect(f.image))}
             class="w-full"

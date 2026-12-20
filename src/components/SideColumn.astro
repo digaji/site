@@ -15,7 +15,7 @@ export type SideBlock = "writing" | "photos";
 interface Props {
   portrait?: MediaValue;
   posts: { slug: string | null; title: string }[];
-  thumbs: { slug: string; image: MediaValue }[];
+  thumbs: { slug: string; title: string; image: MediaValue }[];
 }
 const { portrait, posts, thumbs } = Astro.props;
 const portraitOnly = posts.length === 0 && thumbs.length === 0;
@@ -65,6 +65,7 @@ const portraitOnly = posts.length === 0 && thumbs.length === 0;
                 <a class="block" href={`/photos/${t.slug}`}>
                   <Photo
                     image={t.image}
+                    alt={t.image.alt || t.title}
                     width={84}
                     sizes="(width < 45rem) 25vw, 84px"
                     class="aspect-3/2 w-full object-cover"
