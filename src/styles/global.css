@@ -244,7 +244,7 @@
   }
   /* Shiki's dark theme */
   @media (prefers-color-scheme: dark) {
-    .astro-code span {
+    .shiki span {
       color: var(--shiki-dark) !important;
     }
   }

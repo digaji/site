@@ -1,25 +1,23 @@
 ---
-// A code block inside portable text. With a language it is highlighted by
-// Shiki (Astro's Code), in a light and a dark theme.
-import { Code } from "astro:components";
+// A code block inside portable text, highlighted in a light and a dark theme
+// when its language is on the short list in lib/highlight.ts.
+import { highlight } from "@/lib/highlight";
 
 interface Props {
   node: { code?: string; language?: string };
 }
 const { code, language } = Astro.props.node;
+const html = code && language ? await highlight(code, language) : undefined;
 ---
 
 {
-  code &&
-    (language ? (
-      <Code
-        code={code}
-        lang={language as never}
-        themes={{ light: "github-light", dark: "github-dark" }}
-      />
-    ) : (
+  html ? (
+    <Fragment set:html={html} />
+  ) : (
+    code && (
       <pre>
         <code>{code}</code>
       </pre>
-    ))
+    )
+  )
 }
