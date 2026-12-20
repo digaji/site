@@ -3,7 +3,7 @@
 // column, footer. Pages pass what makes them unique as props.
 import "@/styles/global.css";
 
-import { Font } from "astro:assets";
+import { Font, getImage } from "astro:assets";
 import type { MediaValue } from "emdash";
 
 import SideColumn, { type SideBlock } from "@/components/SideColumn.astro";
@@ -15,7 +15,7 @@ interface Props {
   /** Page title for <title>, e.g. a post's title. Omit on the home page. */
   title?: string;
   description: string;
-  /** og:image / twitter:image. */
+  /** og:image / twitter:image, served as a 1200px-wide rendition. */
   image?: MediaValue | null;
   /** JSON-LD objects, each rendered in its own script tag. */
   jsonLd?: Record<string, unknown>[];
@@ -23,6 +23,9 @@ interface Props {
   sideOmit?: SideBlock[];
   /** "article" for posts; everything else is a website page. */
   ogType?: "website" | "article";
+  /** article:published_time / modified_time, for posts. */
+  published?: Date;
+  modified?: Date;
   /** Keep the page out of search results (the 404 page). */
   noindex?: boolean;
 }
@@ -34,6 +37,8 @@ const {
   jsonLd = [],
   sideOmit,
   ogType = "website",
+  published,
+  modified,
   noindex = false,
 } = Astro.props;
 
@@ -51,7 +56,18 @@ const canonical = new URL(Astro.url.pathname, site).href;
 const current = currentNav(Astro.url.pathname);
 const isHome = Astro.url.pathname === "/";
 const docTitle = title ? `${title} – ${SITE_NAME}` : SITE_NAME;
-const ogImage = image ? new URL(mediaPath(image), site).href : undefined;
+let og: { url: string; width: number; height: number } | undefined;
+if (image?.width && image.height) {
+  const width = Math.min(1200, image.width);
+  const height = Math.round((width * image.height) / image.width);
+  const { src } = await getImage({
+    src: new URL(mediaPath(image), Astro.url.origin).href,
+    width,
+    height,
+    format: "jpg",
+  });
+  og = { url: new URL(src, site).href, width, height };
+}
 ---
 
 <!doctype html>
@@ -69,6 +85,8 @@ const ogImage = image ? new URL(mediaPath(image), site).href : undefined;
       )
     }
     <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta
       name="theme-color"
       content="#f0ece9"
@@ -97,19 +115,39 @@ const ogImage = image ? new URL(mediaPath(image), site).href : undefined;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="en" />
-    {ogImage && <meta property="og:image" content={ogImage} />}
     {
-      ogImage && image?.alt && (
-        <meta property="og:image:alt" content={image.alt} />
+      og && (
+        <>
+          <meta property="og:image" content={og.url} />
+          <meta property="og:image:width" content={String(og.width)} />
+          <meta property="og:image:height" content={String(og.height)} />
+          {image?.alt && <meta property="og:image:alt" content={image.alt} />}
+        </>
+      )
+    }
+    {
+      published && (
+        <meta
+          property="article:published_time"
+          content={published.toISOString()}
+        />
+      )
+    }
+    {
+      modified && (
+        <meta
+          property="article:modified_time"
+          content={modified.toISOString()}
+        />
       )
     }
     <meta
       name="twitter:card"
-      content={ogImage ? "summary_large_image" : "summary"}
+      content={og ? "summary_large_image" : "summary"}
     />
     <meta name="twitter:title" content={title ?? SITE_NAME} />
     <meta name="twitter:description" content={description} />
-    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    {og && <meta name="twitter:image" content={og.url} />}
     {
       jsonLd.map((data) => (
         <script
