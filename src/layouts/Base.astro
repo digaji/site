@@ -7,6 +7,7 @@ import { Font } from "astro:assets";
 import type { MediaValue } from "emdash";
 
 import SideColumn, { type SideBlock } from "@/components/SideColumn.astro";
+import { getSide } from "@/lib/content";
 import { mediaPath } from "@/lib/media";
 import { ELSEWHERE, NAV, SITE_NAME, currentNav } from "@/lib/site";
 
@@ -20,14 +21,31 @@ interface Props {
   jsonLd?: Record<string, unknown>[];
   /** Side column blocks the page already shows. */
   sideOmit?: SideBlock[];
+  /** "article" for posts; everything else is a website page. */
+  ogType?: "website" | "article";
+  /** Keep the page out of search results (the 404 page). */
+  noindex?: boolean;
 }
 
-const { title, description, image, jsonLd = [], sideOmit } = Astro.props;
+const {
+  title,
+  description,
+  image,
+  jsonLd = [],
+  sideOmit,
+  ogType = "website",
+  noindex = false,
+} = Astro.props;
 
-// Cached at the edge; EmDash purges by tag when content changes.
+// Cached at the edge for an hour; EmDash purges by collection tag when an
+// entry changes. Set before the first await: the response headers go out
+// then, so cache hints from queries after that point (in a layout or a
+// component) are lost. Pages query in their own frontmatter; the side column
+// and header read these three collections, tagged here up front.
 if (Astro.cache?.enabled && Astro.response.status === 200)
-  Astro.cache.set({ maxAge: 3600 });
+  Astro.cache.set({ maxAge: 3600, tags: ["settings", "posts", "series"] });
 
+const side = await getSide(Astro, sideOmit);
 const site = Astro.site ?? Astro.url;
 const canonical = new URL(Astro.url.pathname, site).href;
 const current = currentNav(Astro.url.pathname);
@@ -43,7 +61,13 @@ const ogImage = image ? new URL(mediaPath(image), site).href : undefined;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{docTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <link rel="canonical" href={canonical} />
+      )
+    }
     <meta name="color-scheme" content="light dark" />
     <meta
       name="theme-color"
@@ -67,7 +91,7 @@ const ogImage = image ? new URL(mediaPath(image), site).href : undefined;
     />
     <Font cssVariable="--font-jakarta" preload />
 
-    <meta property="og:type" content={isHome ? "website" : "article"} />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={title ?? SITE_NAME} />
     <meta property="og:description" content={description} />
@@ -152,7 +176,7 @@ const ogImage = image ? new URL(mediaPath(image), site).href : undefined;
           </ul>
         </nav>
       </header>
-      <SideColumn omit={sideOmit} />
+      <SideColumn {...side} />
       <main id="main" class="min-w-0 pt-8 [grid-area:main] md:pt-10">
         <slot />
       </main>

@@ -5,6 +5,8 @@
 import type { AstroGlobal } from "astro";
 import { getEmDashCollection, type CacheHint } from "emdash";
 
+import { sideThumbs } from "@/lib/photos";
+
 type Astro = Pick<AstroGlobal, "cache">;
 
 function hint(astro: Astro, cacheHint: CacheHint) {
@@ -45,4 +47,21 @@ export async function getWork(astro: Astro) {
   const { entries, cacheHint } = await getEmDashCollection("work");
   hint(astro, cacheHint);
   return entries.map((e) => e.data);
+}
+
+/** What the side column shows, leaving out blocks the page already has. */
+export async function getSide(
+  astro: Astro,
+  omit: ("writing" | "photos")[] = [],
+) {
+  const [settings, posts, series] = await Promise.all([
+    getSettings(astro),
+    omit.includes("writing") ? [] : getPosts(astro, 3),
+    omit.includes("photos") ? [] : getSeries(astro, 3),
+  ]);
+  return {
+    portrait: settings?.portrait,
+    posts,
+    thumbs: sideThumbs(series, 4),
+  };
 }

@@ -3,26 +3,21 @@
 // repeats the page beside it (pages pass `omit`), and each block hides when
 // it has nothing to show. On phones it moves under the content without the
 // portrait.
+import type { MediaValue } from "emdash";
+
 import Photo from "@/components/Photo.astro";
 import SectionLabel from "@/components/SectionLabel.astro";
-import { getPosts, getSeries, getSettings } from "@/lib/content";
-import { sideThumbs } from "@/lib/photos";
 import { SITE_NAME } from "@/lib/site";
 
 export type SideBlock = "writing" | "photos";
 
+// Base fetches this in its frontmatter (getSide in lib/content.ts).
 interface Props {
-  omit?: SideBlock[];
+  portrait?: MediaValue;
+  posts: { slug: string | null; title: string }[];
+  thumbs: { slug: string; image: MediaValue }[];
 }
-const { omit = [] } = Astro.props;
-
-const [settings, posts, series] = await Promise.all([
-  getSettings(Astro),
-  omit.includes("writing") ? [] : getPosts(Astro, 3),
-  omit.includes("photos") ? [] : getSeries(Astro, 3),
-]);
-const portrait = settings?.portrait;
-const thumbs = sideThumbs(series, 4);
+const { portrait, posts, thumbs } = Astro.props;
 const portraitOnly = posts.length === 0 && thumbs.length === 0;
 ---
 
