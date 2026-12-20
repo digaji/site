@@ -1,0 +1,111 @@
+---
+import Prose from "@/components/Prose.astro";
+import Base from "@/layouts/Base.astro";
+import { neighbours } from "@/lib/archive";
+import { getPost, getPosts, getSettings } from "@/lib/content";
+import { formatLongDate, isoDate } from "@/lib/format";
+import { SITE_NAME } from "@/lib/site";
+
+const slug = Astro.params.slug ?? "";
+const [post, posts, settings] = await Promise.all([
+  getPost(Astro, slug),
+  getPosts(Astro),
+  getSettings(Astro),
+]);
+if (!post) return Astro.rewrite("/404");
+
+const { older, newer } = neighbours(posts, slug);
+// og:image: the post's first image, else the home lead photograph.
+const first = post.body?.find((b) => b._type === "image") as
+  | {
+      asset?: { _ref: string; url?: string };
+      alt?: string;
+      width?: number;
+      height?: number;
+    }
+  | undefined;
+const image = first?.asset
+  ? {
+      id: first.asset._ref,
+      src: first.asset.url,
+      alt: first.alt,
+      width: first.width,
+      height: first.height,
+    }
+  : settings?.lead_photo;
+
+const site = Astro.site ?? Astro.url;
+const url = new URL(Astro.url.pathname, site).href;
+const description = post.summary || post.title;
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description,
+    url,
+    mainEntityOfPage: url,
+    ...(post.publishedAt && { datePublished: post.publishedAt.toISOString() }),
+    dateModified: post.updatedAt.toISOString(),
+    author: { "@type": "Person", name: SITE_NAME, url: site.href },
+  },
+];
+---
+
+<Base
+  title={post.title}
+  description={description}
+  image={image}
+  jsonLd={jsonLd}
+  ogType="article"
+  published={post.publishedAt ?? undefined}
+  modified={post.updatedAt}
+>
+  <article>
+    <header class="measure mb-8">
+      <h1
+        class="font-sans text-[1.75rem]/[1.2] font-semibold tracking-[-0.02em] max-md:text-2xl/[1.2]"
+      >
+        {post.title}
+      </h1>
+      {
+        post.publishedAt && (
+          <p class="mt-2 font-sans text-sm text-muted tabular-nums">
+            <time datetime={isoDate(post.publishedAt)}>
+              {formatLongDate(post.publishedAt)}
+            </time>
+          </p>
+        )
+      }
+    </header>
+    <Prose value={post.body} />
+  </article>
+  {
+    (older || newer) && (
+      <nav
+        aria-label="More writing"
+        class="measure mt-14 grid grid-cols-1 gap-5 border-t border-rule pt-4 text-desc/[1.45] md:grid-cols-2 md:gap-8"
+      >
+        {older && (
+          <a href={`/writing/${older.slug}`}>
+            <span class="mb-1 block font-sans text-[0.8125rem] text-muted">
+              Older
+            </span>
+            {older.title}
+          </a>
+        )}
+        {newer && (
+          <a
+            href={`/writing/${newer.slug}`}
+            class="md:col-start-2 md:text-right"
+          >
+            <span class="mb-1 block font-sans text-[0.8125rem] text-muted">
+              Newer
+            </span>
+            {newer.title}
+          </a>
+        )}
+      </nav>
+    )
+  }
+</Base>

@@ -1,0 +1,38 @@
+---
+import Row from "@/components/Row.astro";
+import SectionLabel from "@/components/SectionLabel.astro";
+import Base from "@/layouts/Base.astro";
+import { byYear } from "@/lib/archive";
+import { getPosts } from "@/lib/content";
+import { SITE_NAME } from "@/lib/site";
+
+const years = byYear(await getPosts(Astro), (p) => p.publishedAt);
+---
+
+<Base
+  title="Writing"
+  description={`Writing by ${SITE_NAME}.`}
+  sideOmit={["writing"]}
+>
+  {
+    years.map((g, i) => (
+      <section
+        aria-labelledby={`y${g.year}`}
+        class:list={["measure", i > 0 ? "mt-15 max-md:mt-12" : "mt-2"]}
+      >
+        <SectionLabel id={`y${g.year}`}>{g.year}</SectionLabel>
+        <ul class="grid gap-5">
+          {g.items.map((p) => (
+            <Row
+              title={p.title}
+              href={`/writing/${p.slug}`}
+              date={p.publishedAt}
+              day
+              desc={p.summary}
+            />
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Base>

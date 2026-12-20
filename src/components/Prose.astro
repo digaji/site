@@ -1,7 +1,11 @@
 ---
-// Portable text from the CMS, set as reading prose.
+// Portable text from the CMS, set as reading prose. Images go through Photo,
+// code blocks through Shiki.
 import type { PortableTextBlock } from "emdash";
 import { PortableText } from "emdash/ui";
+
+import CodeBlock from "@/components/CodeBlock.astro";
+import PostImage from "@/components/PostImage.astro";
 
 interface Props {
   value: PortableTextBlock[] | undefined;
@@ -13,7 +17,10 @@ const { value, class: className } = Astro.props;
 {
   value?.length ? (
     <div class:list={["prose measure", className]}>
-      <PortableText value={value} />
+      <PortableText
+        value={value}
+        components={{ type: { image: PostImage, code: CodeBlock } }}
+      />
     </div>
   ) : null
 }

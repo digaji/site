@@ -1,0 +1,50 @@
+---
+// An image block inside portable text, rendered through Photo. Editors can
+// mark it wide (or full), which lets it run past the text column.
+import type { MediaValue } from "emdash";
+
+import Photo from "@/components/Photo.astro";
+
+interface Props {
+  node: {
+    asset?: { _ref: string; url?: string; provider?: string };
+    alt?: string;
+    caption?: string;
+    width?: number;
+    height?: number;
+    blurhash?: string;
+    dominantColor?: string;
+    alignment?: string;
+  };
+}
+const { node } = Astro.props;
+const wide = node.alignment === "wide" || node.alignment === "full";
+const image: MediaValue | undefined = node.asset && {
+  id: node.asset._ref,
+  src: node.asset.url,
+  provider: node.asset.provider,
+  alt: node.alt,
+  width: node.width,
+  height: node.height,
+  blurhash: node.blurhash,
+  dominantColor: node.dominantColor,
+};
+---
+
+{
+  image && (
+    <figure class:list={[wide && "wide"]}>
+      <Photo
+        image={image}
+        width={wide ? 848 : 576}
+        sizes={
+          wide
+            ? "(width < 45rem) 100vw, (width < 73.75rem) calc(100vw - 12rem), 53rem"
+            : "(width < 45rem) 100vw, 36rem"
+        }
+        class="w-full"
+      />
+      {node.caption && <figcaption>{node.caption}</figcaption>}
+    </figure>
+  )
+}

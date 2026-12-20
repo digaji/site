@@ -1,0 +1,25 @@
+---
+// A code block inside portable text. With a language it is highlighted by
+// Shiki (Astro's Code), in a light and a dark theme.
+import { Code } from "astro:components";
+
+interface Props {
+  node: { code?: string; language?: string };
+}
+const { code, language } = Astro.props.node;
+---
+
+{
+  code &&
+    (language ? (
+      <Code
+        code={code}
+        lang={language as never}
+        themes={{ light: "github-light", dark: "github-dark" }}
+      />
+    ) : (
+      <pre>
+        <code>{code}</code>
+      </pre>
+    ))
+}

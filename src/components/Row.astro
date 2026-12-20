@@ -2,13 +2,15 @@
 // Title left, date (or years) right, one line in the secondary colour
 // beneath. On phones the date drops under the title. Anything in the default
 // slot runs under the row at full width.
-import { formatDate, isoDate } from "@/lib/format";
+import { formatDate, formatDay, isoDate } from "@/lib/format";
 
 interface Props {
   title: string;
   href?: string;
   /** A date shown as "14 Dec 2026" in a <time>. */
   date?: Date | string | null;
+  /** Show the date as "14 Dec", under a year label. */
+  day?: boolean;
   /** Plain text for the right side instead of a date, e.g. "2024–now". */
   meta?: string;
   desc?: string | null;
@@ -23,6 +25,7 @@ const {
   title,
   href,
   date,
+  day = false,
   meta,
   desc,
   variant = "title",
@@ -47,7 +50,7 @@ const sideClass =
   {
     date ? (
       <time class={sideClass} datetime={isoDate(date)}>
-        {formatDate(date)}
+        {day ? formatDay(date) : formatDate(date)}
       </time>
     ) : (
       meta && <span class={sideClass}>{meta}</span>

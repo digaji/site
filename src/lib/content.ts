@@ -3,7 +3,7 @@
 // show it. EmDash caches each query per request, so the layout and a page can
 // ask for the same thing without a second database read.
 import type { AstroGlobal } from "astro";
-import { getEmDashCollection, type CacheHint } from "emdash";
+import { getEmDashCollection, getEmDashEntry, type CacheHint } from "emdash";
 
 import { sideThumbs } from "@/lib/photos";
 
@@ -40,6 +40,20 @@ export async function getSeries(astro: Astro, limit?: number) {
   });
   hint(astro, cacheHint);
   return entries.map((e) => e.data);
+}
+
+/** One published post by slug, or undefined (drafts only show in preview). */
+export async function getPost(astro: Astro, slug: string) {
+  const { entry, cacheHint } = await getEmDashEntry("posts", slug);
+  hint(astro, cacheHint);
+  return entry?.data;
+}
+
+/** One series by slug, or undefined. */
+export async function getOneSeries(astro: Astro, slug: string) {
+  const { entry, cacheHint } = await getEmDashEntry("series", slug);
+  hint(astro, cacheHint);
+  return entry?.data;
 }
 
 /** Every work entry (the page sorts and groups them). */
