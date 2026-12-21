@@ -33,50 +33,34 @@ if (dlg && data) {
   const place = $("[data-place]");
   const gear = $("[data-gear]");
   // The same condition as the rail layout in Viewer.astro
-  const wideLayout = matchMedia(
+  const sideArrows = matchMedia(
     "(min-width: 1024px), (min-width: 640px) and (max-height: 540px)",
   );
   let index = 0;
   let opener: HTMLElement | null = null;
 
-  // Size the photo to fit the stage, and hang the info block from the
-  // photo's left edge, kept inside the viewport.
+  // Size the photo to the room the details and controls leave, and set the
+  // details under it: from its left edge, as wide as it is.
   const fit = () => {
     if (!dlg.open) return;
     const p = photos[index];
     const ratio = p.width / p.height;
     const sw = stage.clientWidth;
-    // Narrow screens: whatever height the details and controls leave. The
-    // details go in one column under a slim photo, which changes their
-    // height, so that case is measured again.
-    const width = () =>
-      Math.min(
-        sw,
-        ratio *
-          (wideLayout.matches
-            ? stage.clientHeight
-            : Math.max(
-                96,
-                dlg.clientHeight - info.offsetHeight - prev.offsetHeight - 24,
-              )),
-      );
-    let w = width();
-    const slim = !wideLayout.matches && w < 480;
-    info.toggleAttribute("data-slim", slim);
-    w = width();
+    // Kept clear: a margin above and below with the arrows at the sides, or
+    // the row of controls along the bottom.
+    const keep = sideArrows.matches ? 40 : prev.offsetHeight + 24;
+    // The details' columns follow the photo's width, and their height sets
+    // the photo's, so this settles over a few passes.
+    let w = 0;
+    for (let pass = 0; pass < 3; pass++) {
+      const room = dlg.clientHeight - info.offsetHeight - keep;
+      w = Math.min(sw, ratio * Math.max(96, room));
+      info.dataset.cols = w >= 900 ? "3" : w >= 480 ? "2" : "1";
+      info.style.setProperty("--info-x", `${(sw - w) / 2}px`);
+    }
     img.style.width = `${w}px`;
     img.style.height = `${w / ratio}px`;
     img.sizes = `${Math.ceil(w)}px`;
-    // The details hang from the photo's left edge.
-    let x = (sw - w) / 2;
-    if (wideLayout.matches) {
-      const cols = getComputedStyle(info).gridTemplateColumns.split(" ");
-      const need =
-        cols.reduce((t, c) => t + parseFloat(c), 0) +
-        (parseFloat(getComputedStyle(info).columnGap) || 0) * (cols.length - 1);
-      x = Math.max(0, Math.min((sw - w) / 2, sw - need));
-    }
-    info.style.setProperty("--info-x", `${x}px`);
   };
 
   const lines = (el: HTMLElement, text: string[]) => {

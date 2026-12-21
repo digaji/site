@@ -47,9 +47,9 @@ const { photos } = Astro.props;
 </script>
 
 <style>
-  /* Wide screens, and a phone held sideways: an arrow in a rail either side
-     of the photo, Close at the top of the right rail, details under the
-     photo. */
+  /* The photo and its details sit together in the middle of the window.
+     Wide screens, and a phone held sideways: an arrow in a rail either side,
+     Close at the top of the right rail. */
   .viewer {
     --vg: clamp(20px, 4vw, 48px);
     --rail: 4.5rem;
@@ -74,7 +74,7 @@ const { photos } = Astro.props;
   .viewer[open] {
     display: grid;
     grid-template-columns: var(--rail) minmax(0, 1fr) var(--rail);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto auto 1fr;
   }
   button {
     display: grid;
@@ -97,42 +97,52 @@ const { photos } = Astro.props;
     stroke-linejoin: round;
   }
   .prev {
-    grid-area: 1 / 1;
+    grid-area: 1 / 1 / -1;
     place-self: center;
   }
   .next {
-    grid-area: 1 / 3;
+    grid-area: 1 / 3 / -1;
     place-self: center;
   }
   .close {
-    grid-area: 1 / 3;
+    grid-area: 1 / 3 / -1;
     place-self: start center;
     margin-top: 0.875rem;
   }
   .stage {
-    grid-area: 1 / 2;
+    grid-area: 2 / 2;
     display: grid;
     place-items: center;
-    min-height: 0;
-    overflow: hidden;
-    margin-block: 1.5rem 1.25rem;
   }
   .stage img {
     max-width: none;
   }
-  /* Caption, place and camera share the contact sheet's data style */
+  /* Caption, place and camera in the contact sheet's data style, under the
+     photo and as wide as it is (--info-x is the photo's inset). The script
+     sets data-cols from the photo's width. */
   .info {
-    grid-area: 2 / 2;
+    grid-area: 3 / 2;
     display: grid;
-    grid-template-columns: minmax(0, 16rem) minmax(0, 15rem) minmax(0, 22rem);
+    grid-template-columns: minmax(0, 1fr);
     align-items: baseline;
     gap: 0.125rem 1.5rem;
-    padding: 0 0 1.5rem var(--info-x, 0px);
+    padding: 0.875rem var(--info-x, 0px) 0;
     font-family: var(--font-sans);
     font-size: 0.875rem;
     line-height: 1.6;
     word-spacing: 0.08em;
     font-variant-numeric: tabular-nums;
+  }
+  .info[data-cols="2"] {
+    grid-template-columns: 1fr 1fr;
+  }
+  .info[data-cols="2"] > div {
+    grid-column: 1 / -1;
+  }
+  .info[data-cols="3"] {
+    grid-template-columns:
+      minmax(0, 16rem) minmax(0, 15rem)
+      minmax(0, 22rem);
   }
   .caption {
     font-weight: 600;
@@ -146,8 +156,8 @@ const { photos } = Astro.props;
   [hidden] {
     display: none;
   }
-  /* Narrow screens: the photo across the full width with its details under
-     it, and the arrows and Close along the bottom where a thumb reaches. */
+  /* Narrow screens: the photo across the full width, and the arrows and
+     Close along the bottom where a thumb reaches. */
   @media (max-width: 639.98px),
     (max-width: 1023.98px) and (min-height: 540.02px) {
     .viewer[open] {
@@ -156,14 +166,10 @@ const { photos } = Astro.props;
     }
     .stage {
       grid-area: 2 / 1 / auto / -1;
-      overflow: visible;
-      margin: 0;
     }
-    /* Under the photo and no wider than it */
     .info {
       grid-area: 3 / 1 / auto / -1;
-      grid-template-columns: minmax(0, 1fr);
-      padding: 1rem max(var(--vg), var(--info-x, 0px)) 0;
+      padding-inline: max(var(--vg), var(--info-x, 0px));
     }
     .prev,
     .next,
@@ -182,14 +188,6 @@ const { photos } = Astro.props;
       grid-column: 3;
       place-self: center end;
       margin-right: calc(var(--vg) - 0.75rem);
-    }
-  }
-  @media (min-width: 640px) and (max-width: 1023.98px) and (min-height: 540.02px) {
-    .info:not([data-slim]) {
-      grid-template-columns: 1fr 1fr;
-    }
-    .info:not([data-slim]) > div {
-      grid-column: 1 / -1;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
