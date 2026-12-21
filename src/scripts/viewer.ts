@@ -10,6 +10,8 @@ export interface ViewerPhoto {
   alt: string;
   color?: string;
   caption: string;
+  /** The series' picked frame. */
+  pick?: boolean;
   place: string[];
   gear: string[];
 }
@@ -23,7 +25,9 @@ if (dlg && data) {
   const stage = $("[data-stage]");
   const img = $<HTMLImageElement>("[data-img]");
   const info = $("[data-info]");
+  const bar = $(".bar");
   const count = $("[data-count]");
+  const pick = $("[data-pick]");
   const caption = $("[data-caption]");
   const place = $("[data-place]");
   const gear = $("[data-gear]");
@@ -38,10 +42,11 @@ if (dlg && data) {
     const p = photos[index];
     const ratio = p.width / p.height;
     const sw = stage.clientWidth;
+    // Narrow screens: whatever height the details and controls leave.
     const sh = wideLayout.matches
       ? stage.clientHeight
-      : window.innerHeight - 17 * 16;
-    const w = Math.min(sw, sh * ratio);
+      : dlg.clientHeight - info.offsetHeight - bar.offsetHeight - 16;
+    const w = Math.min(sw, Math.max(sh, 96) * ratio);
     img.style.width = `${w}px`;
     img.style.height = `${w / ratio}px`;
     img.sizes = `${Math.ceil(w)}px`;
@@ -79,14 +84,16 @@ if (dlg && data) {
     img.height = p.height;
     img.alt = p.alt;
     img.style.backgroundColor = p.color ?? "";
-    fit();
-    if (p.srcset) img.srcset = p.srcset;
-    img.src = p.src;
     count.textContent = `${index + 1} of ${photos.length}`;
+    pick.hidden = !p.pick;
     caption.textContent = p.caption;
     caption.hidden = !p.caption;
     lines(place, p.place);
     lines(gear, p.gear);
+    // After the details are in: their height sets the photo's on phones.
+    fit();
+    if (p.srcset) img.srcset = p.srcset;
+    img.src = p.src;
     dlg.setAttribute("aria-label", p.caption || p.alt || count.textContent);
     if (photos.length > 1) {
       preload(photos[(index + 1) % photos.length]);

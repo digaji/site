@@ -161,7 +161,8 @@
       clear: right;
       width: var(--marg);
       margin-right: calc(-1 * (var(--mgap) + var(--marg)));
-      margin-top: 0.45rem;
+      margin-top: 0.9rem;
+      margin-bottom: 0.75rem;
     }
   }
 
@@ -358,9 +359,10 @@
     outline-offset: 2px;
   }
 
-  /* A strip of a series' frames (home, photos index): one row on the sheet's
-     width, about six 3:2 frames; fewer frames stay their size. Phones show
-     the first three across the full width. */
+  /* A strip of a series' frames (home, photos index): one row of one height
+     on the sheet's width, about six 3:2 frames; fewer frames stay their
+     size, and a row too wide trims its frames' sides. Phones show the first
+     three as equal 3:2 frames. */
   .strip {
     margin-top: 1rem;
   }
@@ -370,13 +372,14 @@
     gap: 4px;
   }
   .strip li {
-    flex: var(--a) 1 calc(var(--a) * var(--h));
-    max-width: calc(var(--a) * var(--h) * 1.12);
+    flex: 0 1 calc(var(--a) * var(--h));
+    height: var(--h);
     min-width: 0;
     background: var(--color-mat);
     @variant max-md {
-      flex-basis: 0;
-      max-width: none;
+      flex: 1 1 0;
+      height: auto;
+      aspect-ratio: 3 / 2;
       &:nth-child(n + 4) {
         display: none;
       }

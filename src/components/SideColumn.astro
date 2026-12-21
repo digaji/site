@@ -42,11 +42,11 @@ const portraitOnly = posts.length === 0 && thumbs.length === 0;
       {posts.length > 0 && (
         <section aria-labelledby="side-writing">
           <SectionLabel id="side-writing">Writing</SectionLabel>
-          <ul class="grid gap-2.5 font-serif text-base/[1.35]">
+          <ul class="grid gap-2.5 font-serif text-base/[1.35] max-md:gap-0.5">
             {posts.map((p) => (
               <li>
                 <a
-                  class="no-underline hover:underline"
+                  class="no-underline hover:underline max-md:block max-md:py-1.5"
                   href={`/writing/${p.slug}`}
                 >
                   {p.title}
@@ -62,10 +62,14 @@ const portraitOnly = posts.length === 0 && thumbs.length === 0;
           <ul class="grid grid-cols-4 gap-1.5 md:grid-cols-2 md:gap-2">
             {thumbs.map((t) => (
               <li>
-                <a class="block" href={`/photos/${t.slug}`}>
+                <a
+                  class="block"
+                  href={`/photos/${t.slug}`}
+                  aria-label={t.title}
+                >
                   <Photo
                     image={t.image}
-                    alt={t.image.alt || t.title}
+                    alt=""
                     width={84}
                     sizes="(width < 45rem) 25vw, 84px"
                     class="aspect-3/2 w-full object-cover"

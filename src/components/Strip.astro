@@ -12,32 +12,24 @@ interface Props {
 }
 const { frames, href, label } = Astro.props;
 const aspect = (i: MediaValue) => (i.width ?? 3) / (i.height ?? 2);
-const sum = (fs: Props["frames"]) =>
-  fs.reduce((t, f) => t + aspect(f.image), 0);
-const phoneTotal = sum(frames.slice(0, 3));
-// Each frame's width: its share of the window on phones; above that about
-// 8.5% of the window per unit of aspect ratio (see .strip in global.css).
-const sizes = (a: number) =>
-  `(width < 45rem) ${((100 * a) / phoneTotal).toFixed(1)}vw, ${(8.5 * a).toFixed(1)}vw`;
+// Each frame's width: a third of the window on phones; above that about
+// 7.6% of the window per unit of aspect ratio (see .strip in global.css).
+const sizes = (a: number) => `(width < 45rem) 33vw, ${(7.6 * a).toFixed(1)}vw`;
 ---
 
-<div class="sheet strip">
-  <ul aria-label={label}>
+<!-- The series title above is the link a keyboard or screen reader uses. -->
+<div class="sheet strip" aria-hidden="true">
+  <ul>
     {
-      frames.map((f, i) => (
+      frames.map((f) => (
         <li style={`--a: ${aspect(f.image).toFixed(4)}`}>
-          <a
-            href={href}
-            class="block"
-            tabindex={i ? -1 : undefined}
-            aria-hidden={i ? "true" : undefined}
-          >
+          <a href={href} class="block size-full" tabindex="-1">
             <Photo
               image={f.image}
               alt={f.image.alt || label}
               width={Math.round(120 * aspect(f.image))}
               sizes={sizes(aspect(f.image))}
-              class="w-full"
+              class="size-full object-cover"
             />
           </a>
         </li>

@@ -43,6 +43,7 @@ const photos: ViewerPhoto[] = frames.map((f) => ({
   height: f.image.height ?? 2,
   alt: f.alt,
   color: f.image.dominantColor,
+  pick: f.pick || undefined,
   ...frameInfo(f),
 }));
 const cover = frames.find((f) => f.pick) ?? frames[0];
@@ -99,6 +100,7 @@ const description =
                 class="slot"
                 href={f.large.src}
                 data-viewer-index={i}
+                aria-haspopup="dialog"
                 aria-describedby={f.pick ? "pick-note" : undefined}
               >
                 <Photo

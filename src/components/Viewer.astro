@@ -11,7 +11,10 @@ const { photos } = Astro.props;
 
 <dialog id="viewer" class="viewer" tabindex="-1">
   <div class="bar">
-    <span class="count" data-count aria-live="polite"></span>
+    <p class="count" aria-live="polite">
+      <span data-count></span>
+      <span class="pick" data-pick hidden>Pick</span>
+    </p>
     <div class="ctrl">
       <button type="button" data-prev>Previous</button>
       <button type="button" data-next>Next</button>
@@ -73,6 +76,10 @@ const { photos } = Astro.props;
   .count {
     color: var(--color-muted);
     font-variant-numeric: tabular-nums;
+  }
+  .pick {
+    margin-left: 0.5em;
+    color: var(--color-accent);
   }
   .ctrl {
     display: flex;
@@ -146,6 +153,9 @@ const { photos } = Astro.props;
       grid-row: 5;
       align-items: center;
       padding: 0 var(--vg) 0.75rem;
+    }
+    .ctrl {
+      margin-right: -0.25rem;
     }
     .ctrl button {
       min-height: 2.75rem;
