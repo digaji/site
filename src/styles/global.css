@@ -8,7 +8,7 @@
   --color-page: light-dark(#f0ece9, #000000);
   --color-ink: light-dark(#2a201d, #ededed);
   --color-muted: light-dark(#6b5a53, #a1a1a1);
-  --color-seam: light-dark(#d9d1cc, #262626);
+  --color-seam: light-dark(#93857e, #5c5c5c);
   --color-rule: light-dark(#c4b8b1, #404040);
   --color-accent: light-dark(#2f5190, #93acdc);
   --color-mat: light-dark(#e4ddd9, #141414);
@@ -89,12 +89,34 @@
   a {
     @apply underline decoration-seam decoration-1 underline-offset-[0.22em] hover:decoration-accent;
   }
+  /* No lone last words in running text or titles */
+  p,
+  li,
+  h1,
+  h2,
+  h3,
+  figcaption {
+    text-wrap: pretty;
+  }
+  /* On black, a dark photograph needs an edge */
+  img {
+    outline: 1px solid light-dark(transparent, rgb(255 255 255 / 0.1));
+    outline-offset: -1px;
+  }
   :focus-visible {
     @apply rounded-[1px] outline-2 outline-offset-3 outline-accent;
   }
 }
 
 @layer components {
+  /* Plus Jakarta Sans has a narrow word space at small sizes */
+  .font-sans {
+    word-spacing: 0.08em;
+  }
+  .font-serif {
+    word-spacing: normal;
+  }
+
   /* Page grid: side column beside header and main; one column on phones */
   .frame {
     display: grid;
@@ -149,6 +171,7 @@
     & h2,
     & h3 {
       font-family: var(--font-sans);
+      word-spacing: 0.08em;
       font-weight: 600;
       line-height: 1.35;
       letter-spacing: -0.01em;
@@ -207,7 +230,7 @@
     & pre {
       padding: 1rem 1.25rem;
       overflow-x: auto;
-      border: 1px solid var(--color-seam);
+      border: 1px solid var(--color-rule);
       font-family: var(--font-mono);
       font-size: 0.8125rem;
       line-height: 1.7;
@@ -308,6 +331,7 @@
     overflow: hidden;
     margin-top: 0.4rem;
     font-family: var(--font-sans);
+    word-spacing: 0.08em;
     font-size: 0.75rem;
     line-height: 1.4;
     color: var(--color-muted);
@@ -318,7 +342,8 @@
     font-weight: 600;
     color: var(--color-ink);
   }
-  .pick .data .no {
+  .pick .data .no,
+  .shot:hover .no {
     color: var(--color-accent);
   }
 }

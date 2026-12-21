@@ -84,6 +84,7 @@ const { photos } = Astro.props;
     text-decoration: underline;
     text-decoration-color: var(--color-seam);
     text-underline-offset: 0.22em;
+    word-spacing: 0.08em;
   }
   .ctrl button:hover {
     text-decoration-color: var(--color-accent);
@@ -98,21 +99,23 @@ const { photos } = Astro.props;
   .stage img {
     max-width: none;
   }
+  /* Caption, place and camera share the contact sheet's data style */
   .info {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    align-items: baseline;
     gap: 0.125rem;
     padding: 0 var(--vg) 1.5rem calc(var(--vg) + var(--info-x, 0px));
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    word-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
   }
   .caption {
-    font-family: var(--font-sans);
     font-weight: 600;
-    font-size: 0.9375rem;
-    line-height: 1.6rem;
   }
   .meta {
-    font-size: 1rem;
-    line-height: 1.55;
     color: var(--color-muted);
   }
   [hidden] {
@@ -124,18 +127,29 @@ const { photos } = Astro.props;
       column-gap: 1.5rem;
     }
   }
+  /* Narrow screens: photo at the top, its details under it, and the
+     controls along the bottom where a thumb reaches them. */
   @media (max-width: 1023.98px) {
     .viewer[open] {
-      grid-template-rows: auto 1fr auto auto 1fr;
+      grid-template-rows: auto auto 1fr auto;
     }
     .stage {
-      grid-row: 3;
+      grid-row: 1;
       overflow: visible;
-      margin: 1.25rem 0 0;
+      margin: var(--vg) 0 0;
     }
     .info {
+      grid-row: 2;
+      padding: 1rem var(--vg) 0;
+    }
+    .bar {
       grid-row: 4;
-      padding: 1rem var(--vg) 1.5rem;
+      align-items: center;
+      padding: 0 var(--vg) 0.75rem;
+    }
+    .ctrl button {
+      min-height: 2.75rem;
+      padding: 0 0.25rem;
     }
   }
   @media (min-width: 640px) and (max-width: 1023.98px) {

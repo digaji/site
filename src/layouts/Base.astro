@@ -60,10 +60,15 @@ if (
 const side = await getSide(Astro, sideOmit);
 const site = Astro.site ?? Astro.url;
 // One URL per page: /work/ also renders, but points to /work.
-const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, "$1"), site)
-  .href;
+const canonicalPath = Astro.url.pathname.replace(/(.)\/$/, "$1");
+const canonical = new URL(canonicalPath, site).href;
 const current = currentNav(Astro.url.pathname);
 const isHome = Astro.url.pathname === "/";
+// On a post or a series the section is one level up: the breadcrumb links
+// to it and the nav marks it as the section, not the page.
+const onSection = current?.href === canonicalPath;
+// Pages outside the nav (not found) show their own title.
+const crumb = current?.label ?? title;
 const TitleTag = ownHeading ? "p" : "h1";
 let og: { url: string; width: number; height: number } | undefined;
 if (image?.width && image.height) {
@@ -95,6 +100,13 @@ if (image?.width && image.height) {
       )
     }
     <meta name="color-scheme" content="light dark" />
+    <noscript>
+      <style is:inline>
+        [data-theme-toggle] {
+          display: none;
+        }
+      </style>
+    </noscript>
     <script is:inline>
       // A theme chosen with the header button, applied before the first paint.
       try {
@@ -199,7 +211,7 @@ if (image?.width && image.height) {
                 >
                   {SITE_NAME}
                 </a>
-                {current && (
+                {crumb && (
                   <>
                     <span
                       class="mx-[0.4em] font-normal text-rule"
@@ -207,7 +219,16 @@ if (image?.width && image.height) {
                     >
                       /
                     </span>
-                    {current.label}
+                    {current && !onSection ? (
+                      <a
+                        href={current.href}
+                        class="no-underline hover:underline"
+                      >
+                        {crumb}
+                      </a>
+                    ) : (
+                      crumb
+                    )}
                   </>
                 )}
               </>
@@ -216,9 +237,8 @@ if (image?.width && image.height) {
         </TitleTag>
         <button
           type="button"
-          hidden
           data-theme-toggle
-          class="-m-1.5 cursor-pointer self-start p-1.5 text-muted hover:text-ink"
+          class="-m-2.5 cursor-pointer self-center p-2.5 text-muted hover:text-ink"
         >
           <svg
             viewBox="0 0 16 16"
@@ -239,7 +259,9 @@ if (image?.width && image.height) {
                 <li>
                   <a
                     href={n.href}
-                    aria-current={n === current ? "page" : undefined}
+                    aria-current={
+                      n === current ? (onSection ? "page" : "true") : undefined
+                    }
                     class="text-muted no-underline hover:text-ink hover:underline aria-[current]:text-ink aria-[current]:underline aria-[current]:decoration-accent aria-[current]:decoration-2"
                   >
                     {n.label}

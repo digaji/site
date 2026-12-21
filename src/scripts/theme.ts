@@ -23,7 +23,6 @@ const sync = () => {
 };
 
 if (button) {
-  button.hidden = false;
   button.addEventListener("click", () => {
     const theme = nextTheme(current());
     root.dataset.theme = theme;

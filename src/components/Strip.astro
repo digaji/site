@@ -24,12 +24,12 @@ const sizes = (a: number) =>
 
 <ul class="mt-4 flex gap-1" aria-label={label}>
   {
-    frames.map((f) => (
+    frames.map((f, i) => (
       <li
         class="min-w-0 basis-0 bg-mat max-md:nth-[n+4]:hidden"
         style={`flex-grow: ${aspect(f.image)}`}
       >
-        <a href={href} class="block">
+        <a href={href} class="block" tabindex={i ? -1 : undefined}>
           <Photo
             image={f.image}
             alt={f.image.alt || label}

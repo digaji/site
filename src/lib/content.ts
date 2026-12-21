@@ -71,17 +71,20 @@ export async function getWork(astro: Astro) {
 
 /** What the side column shows, leaving out blocks the page already has. */
 export async function getSide(
-  astro: Astro,
+  astro: Astro & Pick<AstroGlobal, "url">,
   omit: ("writing" | "photos")[] = [],
 ) {
   const [settings, posts, series] = await Promise.all([
     getSettings(astro),
-    omit.includes("writing") ? [] : getPosts(astro, 3),
+    omit.includes("writing") ? [] : getPosts(astro, 4),
     omit.includes("photos") ? [] : getSeries(astro, 3),
   ]);
   return {
     portrait: settings?.portrait,
-    posts,
+    // Never the post being read
+    posts: posts
+      .filter((p) => !astro.url.pathname.startsWith(`/writing/${p.slug}`))
+      .slice(0, 3),
     thumbs: sideThumbs(series, 4),
   };
 }
