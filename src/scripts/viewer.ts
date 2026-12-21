@@ -153,7 +153,8 @@ if (dlg && data) {
     { passive: true },
   );
   dlg.addEventListener("touchend", (e) => {
-    if (x0 === null) return;
+    // Zoomed in, a drag looks around the photo.
+    if (x0 === null || (window.visualViewport?.scale ?? 1) > 1.01) return;
     const dx = e.changedTouches[0].clientX - x0;
     const dy = e.changedTouches[0].clientY - y0;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy))
