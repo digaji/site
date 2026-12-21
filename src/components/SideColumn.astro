@@ -25,7 +25,7 @@ const portraitOnly = posts.length === 0 && thumbs.length === 0;
   (portrait || !portraitOnly) && (
     <aside
       class:list={[
-        "grid content-start gap-8 font-sans [grid-area:side] max-md:mt-20 max-md:border-t max-md:border-rule max-md:pt-10 md:gap-9",
+        "grid content-start gap-8 font-sans [grid-area:side] max-md:mt-24 md:gap-9 max-md:[&_h2]:text-muted",
         portraitOnly && "max-md:hidden",
       ]}
       aria-label="Around the site"
@@ -44,7 +44,7 @@ const portraitOnly = posts.length === 0 && thumbs.length === 0;
           <SectionLabel id="side-writing">Writing</SectionLabel>
           <ul class="grid gap-2.5 font-serif text-base/[1.35]">
             {posts.map((p) => (
-              <li class="line-clamp-3">
+              <li>
                 <a
                   class="no-underline hover:underline"
                   href={`/writing/${p.slug}`}

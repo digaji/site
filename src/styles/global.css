@@ -103,6 +103,9 @@
     outline: 1px solid light-dark(transparent, rgb(255 255 255 / 0.1));
     outline-offset: -1px;
   }
+  .lead img {
+    outline: none;
+  }
   :focus-visible {
     @apply rounded-[1px] outline-2 outline-offset-3 outline-accent;
   }
@@ -156,8 +159,8 @@
     @variant lg {
       float: right;
       clear: right;
-      width: 12rem;
-      margin-right: calc(-1 * (var(--mgap) + 12rem));
+      width: var(--marg);
+      margin-right: calc(-1 * (var(--mgap) + var(--marg)));
       margin-top: 0.45rem;
     }
   }
@@ -302,6 +305,11 @@
     min-width: 0;
   }
   @container sheet (width < 600px) {
+    /* Two frames a row: a tall one beside a wide one needs more room to
+       grow before the row is full */
+    .shot {
+      max-width: calc(var(--a) * var(--h) * 1.45);
+    }
     .shot.pano {
       flex-basis: 100%;
       max-width: none;
@@ -342,8 +350,36 @@
     font-weight: 600;
     color: var(--color-ink);
   }
-  .pick .data .no,
-  .shot:hover .no {
+  .pick .data :is(.no, .tag) {
     color: var(--color-accent);
+  }
+  .slot:hover {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  /* A strip of a series' frames (home, photos index): one row on the sheet's
+     width, about six 3:2 frames; fewer frames stay their size. Phones show
+     the first three across the full width. */
+  .strip {
+    margin-top: 1rem;
+  }
+  .strip ul {
+    --h: calc((100cqw - 20px) / 9);
+    display: flex;
+    gap: 4px;
+  }
+  .strip li {
+    flex: var(--a) 1 calc(var(--a) * var(--h));
+    max-width: calc(var(--a) * var(--h) * 1.12);
+    min-width: 0;
+    background: var(--color-mat);
+    @variant max-md {
+      flex-basis: 0;
+      max-width: none;
+      &:nth-child(n + 4) {
+        display: none;
+      }
+    }
   }
 }

@@ -238,6 +238,7 @@ if (image?.width && image.height) {
         <button
           type="button"
           data-theme-toggle
+          aria-label="Switch theme"
           class="-m-2.5 cursor-pointer self-center p-2.5 text-muted hover:text-ink"
         >
           <svg
@@ -252,7 +253,7 @@ if (image?.width && image.height) {
             ></path>
           </svg>
         </button>
-        <nav aria-label="Main" class="col-span-2 mt-2">
+        <nav aria-label="Main" class="col-span-2 mt-2 max-md:mt-0 max-md:-mb-2">
           <ul class="flex flex-wrap gap-x-5 gap-y-1 text-nav">
             {
               NAV.map((n) => (
@@ -262,7 +263,7 @@ if (image?.width && image.height) {
                     aria-current={
                       n === current ? (onSection ? "page" : "true") : undefined
                     }
-                    class="text-muted no-underline hover:text-ink hover:underline aria-[current]:text-ink aria-[current]:underline aria-[current]:decoration-accent aria-[current]:decoration-2"
+                    class="text-muted no-underline hover:text-ink hover:underline aria-[current]:text-ink aria-[current]:underline aria-[current]:decoration-accent aria-[current]:decoration-2 max-md:inline-block max-md:py-2"
                   >
                     {n.label}
                   </a>
@@ -285,7 +286,7 @@ if (image?.width && image.height) {
               <li>
                 <a
                   href={l.href}
-                  class="text-muted no-underline hover:text-ink hover:underline"
+                  class="inline-block py-2 text-muted no-underline hover:text-ink hover:underline"
                 >
                   {l.label}
                 </a>

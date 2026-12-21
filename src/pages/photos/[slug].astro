@@ -114,6 +114,7 @@ const description =
                 <span class="no">{f.no}</span>
                 {f.time && <time datetime={f.takenAt}>{f.time}</time>}
                 {f.camera && <span class="cam">{f.camera}</span>}
+                {f.pick && <span class="tag">Pick</span>}
               </p>
             </li>
           ))}

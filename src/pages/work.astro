@@ -28,12 +28,12 @@ const summary = (w: { position?: string; summary?: string }) =>
           {g.items.map((w) => (
             <li class="flex flex-col not-first:mt-5 lg:block">
               {w.photo && (
-                <figure class="margin-photo order-last max-lg:mt-3.5 max-lg:w-64 max-lg:max-w-full">
+                <figure class="margin-photo order-last max-lg:mt-3.5 max-lg:w-64 max-md:w-full">
                   <Photo
                     image={w.photo}
                     width={256}
-                    sizes="(width < 73.75rem) 16rem, 12rem"
-                    class="max-h-48 w-auto max-w-full"
+                    sizes="(width < 45rem) 100vw, (width < 73.75rem) 16rem, 14rem"
+                    class="max-h-48 w-auto max-w-full max-md:max-h-none max-md:w-full"
                   />
                   {w.photo_caption && (
                     <figcaption class="pt-2 text-nav/[1.4] text-muted italic">

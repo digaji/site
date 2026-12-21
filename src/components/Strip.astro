@@ -14,31 +14,34 @@ const { frames, href, label } = Astro.props;
 const aspect = (i: MediaValue) => (i.width ?? 3) / (i.height ?? 2);
 const sum = (fs: Props["frames"]) =>
   fs.reduce((t, f) => t + aspect(f.image), 0);
-const total = sum(frames);
 const phoneTotal = sum(frames.slice(0, 3));
-// Each frame's width: its share of the main column (53rem from 1180px,
-// 36rem from 720px, the window less the gutters on phones).
+// Each frame's width: its share of the window on phones; above that about
+// 8.5% of the window per unit of aspect ratio (see .strip in global.css).
 const sizes = (a: number) =>
-  `(width < 45rem) ${((100 * a) / phoneTotal).toFixed(1)}vw, (width < 73.75rem) ${Math.round((576 * a) / total)}px, ${Math.round((848 * a) / total)}px`;
+  `(width < 45rem) ${((100 * a) / phoneTotal).toFixed(1)}vw, ${(8.5 * a).toFixed(1)}vw`;
 ---
 
-<ul class="mt-4 flex gap-1" aria-label={label}>
-  {
-    frames.map((f, i) => (
-      <li
-        class="min-w-0 basis-0 bg-mat max-md:nth-[n+4]:hidden"
-        style={`flex-grow: ${aspect(f.image)}`}
-      >
-        <a href={href} class="block" tabindex={i ? -1 : undefined}>
-          <Photo
-            image={f.image}
-            alt={f.image.alt || label}
-            width={Math.round((848 * aspect(f.image)) / total)}
-            sizes={sizes(aspect(f.image))}
-            class="w-full"
-          />
-        </a>
-      </li>
-    ))
-  }
-</ul>
+<div class="sheet strip">
+  <ul aria-label={label}>
+    {
+      frames.map((f, i) => (
+        <li style={`--a: ${aspect(f.image).toFixed(4)}`}>
+          <a
+            href={href}
+            class="block"
+            tabindex={i ? -1 : undefined}
+            aria-hidden={i ? "true" : undefined}
+          >
+            <Photo
+              image={f.image}
+              alt={f.image.alt || label}
+              width={Math.round(120 * aspect(f.image))}
+              sizes={sizes(aspect(f.image))}
+              class="w-full"
+            />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
