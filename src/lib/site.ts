@@ -1,5 +1,10 @@
 export const SITE_NAME = "Jason Jeremy Wijadi";
 
+/** The browser tab title: "Jason Jeremy - Work". The home page is Home. */
+export function pageTitle(title = "Home") {
+  return `Jason Jeremy - ${title}`;
+}
+
 export const NAV = [
   { href: "/", label: "Home" },
   { href: "/work", label: "Work" },

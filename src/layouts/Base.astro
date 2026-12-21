@@ -9,7 +9,7 @@ import type { MediaValue } from "emdash";
 import SideColumn, { type SideBlock } from "@/components/SideColumn.astro";
 import { getSide } from "@/lib/content";
 import { mediaPath } from "@/lib/media";
-import { ELSEWHERE, NAV, SITE_NAME, currentNav } from "@/lib/site";
+import { ELSEWHERE, NAV, SITE_NAME, currentNav, pageTitle } from "@/lib/site";
 
 interface Props {
   /** Page title for <title>, e.g. a post's title. Omit on the home page. */
@@ -65,7 +65,6 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, "$1"), site)
 const current = currentNav(Astro.url.pathname);
 const isHome = Astro.url.pathname === "/";
 const TitleTag = ownHeading ? "p" : "h1";
-const docTitle = title ? `${title} – ${SITE_NAME}` : SITE_NAME;
 let og: { url: string; width: number; height: number } | undefined;
 if (image?.width && image.height) {
   const width = Math.min(1200, image.width);
@@ -85,7 +84,7 @@ if (image?.width && image.height) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{docTitle}</title>
+    <title>{pageTitle(title)}</title>
     <meta name="description" content={description} />
     {
       // Preview hostnames (anything but the configured site) stay out of search.
@@ -96,6 +95,14 @@ if (image?.width && image.height) {
       )
     }
     <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // A theme chosen with the header button, applied before the first paint.
+      try {
+        const t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark")
+          document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta
@@ -178,7 +185,7 @@ if (image?.width && image.height) {
     </a>
     <div class="frame">
       <header
-        class="measure border-b border-rule pb-3 font-sans [grid-area:head] md:pb-3.5"
+        class="measure grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b border-rule pb-3 font-sans [grid-area:head] md:pb-3.5"
       >
         <TitleTag class="text-xl/[1.3] font-semibold tracking-[-0.012em]">
           {
@@ -207,7 +214,25 @@ if (image?.width && image.height) {
             )
           }
         </TitleTag>
-        <nav aria-label="Main" class="mt-2">
+        <button
+          type="button"
+          hidden
+          data-theme-toggle
+          class="-m-1.5 cursor-pointer self-start p-1.5 text-muted hover:text-ink"
+        >
+          <svg
+            viewBox="0 0 16 16"
+            class="size-4"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5v11a5.5 5.5 0 0 1 0-11Z"
+            ></path>
+          </svg>
+        </button>
+        <nav aria-label="Main" class="col-span-2 mt-2">
           <ul class="flex flex-wrap gap-x-5 gap-y-1 text-nav">
             {
               NAV.map((n) => (
@@ -248,5 +273,8 @@ if (image?.width && image.height) {
         </ul>
       </footer>
     </div>
+    <script>
+      import "@/scripts/theme";
+    </script>
   </body>
 </html>

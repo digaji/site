@@ -5,13 +5,13 @@
    text-statement, text-desc, text-nav; md: (720px) and lg: (1180px). */
 @theme {
   --color-*: initial;
-  --color-page: #f0ece9;
-  --color-ink: #2a201d;
-  --color-muted: #6b5a53;
-  --color-seam: #d9d1cc;
-  --color-rule: #c4b8b1;
-  --color-accent: #2f5190;
-  --color-mat: #e4ddd9;
+  --color-page: light-dark(#f0ece9, #000000);
+  --color-ink: light-dark(#2a201d, #ededed);
+  --color-muted: light-dark(#6b5a53, #a1a1a1);
+  --color-seam: light-dark(#d9d1cc, #262626);
+  --color-rule: light-dark(#c4b8b1, #404040);
+  --color-accent: light-dark(#2f5190, #93acdc);
+  --color-mat: light-dark(#e4ddd9, #141414);
 
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-serif: var(--font-newsreader), Georgia, serif;
@@ -32,16 +32,13 @@
   --breakpoint-lg: 73.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-page: #000000;
-    --color-ink: #ededed;
-    --color-muted: #a1a1a1;
-    --color-seam: #262626;
-    --color-rule: #404040;
-    --color-accent: #93acdc;
-    --color-mat: #141414;
-  }
+/* Light or dark follows the system until the header button sets
+   <html data-theme> (src/scripts/theme.ts). */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 /* The frame: side column | text | margin column.
@@ -240,12 +237,6 @@
           padding-inline: var(--gutter);
         }
       }
-    }
-  }
-  /* Shiki's dark theme */
-  @media (prefers-color-scheme: dark) {
-    .shiki span {
-      color: var(--shiki-dark) !important;
     }
   }
 }

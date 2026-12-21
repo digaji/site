@@ -7,7 +7,7 @@ describe("highlight", async () => {
     const html = await highlight("const a = 1;", "ts");
     expect(html).toStartWith("<pre");
     expect(html).toContain("github-light");
-    expect(html).toContain("--shiki-dark");
+    expect(html).toContain("color:light-dark(");
   });
 
   test.each([

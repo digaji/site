@@ -38,5 +38,8 @@ export async function highlight(code: string, lang: string) {
   return shiki.codeToHtml(code, {
     lang,
     themes: { light: "github-light", dark: "github-dark" },
+    // One colour per theme in each token's style; the page's colour scheme
+    // (system or the header button) picks.
+    defaultColor: "light-dark()",
   });
 }
