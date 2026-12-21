@@ -24,6 +24,8 @@ if (dlg && data) {
   const $ = <T extends HTMLElement>(sel: string) => dlg.querySelector<T>(sel)!;
   const stage = $("[data-stage]");
   const img = $<HTMLImageElement>("[data-img]");
+  const zoom = $<HTMLButtonElement>("[data-zoom]");
+  const desktop = matchMedia("(pointer: fine)");
   const info = $("[data-info]");
   const prev = $("[data-prev]");
   const head = $("[data-head]");
@@ -41,18 +43,31 @@ if (dlg && data) {
   let index = 0;
   let opener: HTMLElement | null = null;
 
+  // Keep the fitted rectangle in the layout. Its native scroll area lets
+  // a trackpad pan the enlarged image without moving the caption or controls.
+  const resetZoom = () => {
+    stage.removeAttribute("data-zoomed");
+    stage.style.removeProperty("width");
+    stage.style.removeProperty("height");
+    zoom.ariaLabel = zoom.title = "Zoom in";
+  };
+
   // Size the photo to the room the details and controls leave, and set the
   // details under it: from its left edge, as wide as it is.
   const fit = () => {
     if (!dlg.open) return;
+    resetZoom();
     const p = photos[index];
     const ratio = p.width / p.height;
     const sw = stage.clientWidth;
-    if (short.matches) {
-      const w = Math.min(sw, ratio * (dlg.clientHeight - 32));
+    const size = (w: number) => {
       img.style.width = `${w}px`;
       img.style.height = `${w / ratio}px`;
       img.sizes = `${Math.ceil(w)}px`;
+      zoom.hidden = !desktop.matches || p.width <= w;
+    };
+    if (short.matches) {
+      size(Math.min(sw, ratio * (dlg.clientHeight - 32)));
       return;
     }
     // Kept clear: a margin above and below with the arrows at the sides, or
@@ -67,10 +82,56 @@ if (dlg && data) {
       info.dataset.cols = w >= 900 ? "3" : w >= 480 ? "2" : "1";
       info.style.setProperty("--info-x", `${(sw - w) / 2}px`);
     }
-    img.style.width = `${w}px`;
-    img.style.height = `${w / ratio}px`;
-    img.sizes = `${Math.ceil(w)}px`;
+    size(w);
   };
+
+  const toggleZoom = (x = 0.5, y = 0.5) => {
+    if (zoom.hidden) return;
+    if (stage.hasAttribute("data-zoomed")) return fit();
+    const { width, height } = img.getBoundingClientRect();
+    const scale = Math.min(2, photos[index].width / width);
+    stage.style.width = `${width}px`;
+    stage.style.height = `${height}px`;
+    stage.setAttribute("data-zoomed", "");
+    img.style.width = `${width * scale}px`;
+    img.style.height = `${height * scale}px`;
+    img.sizes = `${Math.ceil(width * scale)}px`;
+    stage.scrollTo(x * width * (scale - 1), y * height * (scale - 1));
+    zoom.ariaLabel = zoom.title = "Zoom out";
+  };
+
+  zoom.addEventListener("click", () => toggleZoom());
+  desktop.addEventListener("change", fit);
+  let dragged = false;
+  img.addEventListener("click", (e) => {
+    if (dragged || e.pointerType === "touch") return;
+    const rect = img.getBoundingClientRect();
+    toggleZoom(
+      (e.clientX - rect.left) / rect.width,
+      (e.clientY - rect.top) / rect.height,
+    );
+  });
+  img.addEventListener("pointerdown", (e) => {
+    dragged = false;
+    if (
+      e.pointerType !== "mouse" ||
+      e.button !== 0 ||
+      !stage.hasAttribute("data-zoomed")
+    )
+      return;
+    img.setPointerCapture(e.pointerId);
+    const { scrollLeft, scrollTop } = stage;
+    img.onpointermove = (move) => {
+      const dx = move.clientX - e.clientX;
+      const dy = move.clientY - e.clientY;
+      if (!dragged && Math.hypot(dx, dy) < 4) return;
+      dragged = true;
+      stage.scrollTo(scrollLeft - dx, scrollTop - dy);
+    };
+  });
+  img.addEventListener("lostpointercapture", () => {
+    img.onpointermove = null;
+  });
 
   const lines = (el: HTMLElement, text: string[]) => {
     el.replaceChildren(

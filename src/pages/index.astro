@@ -1,5 +1,6 @@
 ---
 import LeadPhoto from "@/components/LeadPhoto.astro";
+import Portrait from "@/components/Portrait.astro";
 import Row from "@/components/Row.astro";
 import SectionLabel from "@/components/SectionLabel.astro";
 import Strip from "@/components/Strip.astro";
@@ -14,6 +15,11 @@ const [settings, posts, [series]] = await Promise.all([
   getSeries(Astro, 1),
 ]);
 const lead = settings?.lead_photo;
+const leadSeries =
+  lead && series?.slug && series.photos?.some((f) => f.image?.id === lead.id)
+    ? series
+    : null;
+const LeadWrapper = leadSeries ? "a" : "div";
 const frames = series
   ? pickFrames(series.photos ?? [], 6, lead ? [lead.id] : [])
   : [];
@@ -45,16 +51,31 @@ const jsonLd = [
 >
   {
     settings?.statement && (
-      <p class="max-w-132 text-statement max-md:text-body">
-        {settings.statement}
-      </p>
+      <div class="measure flow-root">
+        {settings.portrait && (
+          <Portrait
+            image={settings.portrait}
+            width={80}
+            class="float-left mr-5 mb-2 w-20 sidebar:hidden"
+          />
+        )}
+        <p class="text-statement max-md:text-[1.3125rem]">
+          {settings.statement}
+        </p>
+      </div>
     )
   }
 
   {
     lead && (
       <figure class="lead mt-[clamp(2.5rem,5vw,4rem)]">
-        <LeadPhoto image={lead} phone={settings?.lead_photo_phone} />
+        <LeadWrapper
+          class="block"
+          href={leadSeries ? `/photos/${leadSeries.slug}` : undefined}
+          aria-label={leadSeries ? `View ${leadSeries.title}` : undefined}
+        >
+          <LeadPhoto image={lead} phone={settings?.lead_photo_phone} />
+        </LeadWrapper>
         {settings?.lead_caption && (
           <figcaption class="px-(--gutter) pt-2.5 text-base/[1.45] text-muted italic max-md:text-nav md:px-0">
             {settings.lead_caption}
@@ -65,13 +86,23 @@ const jsonLd = [
   }
 
   {
+    settings?.now && (
+      <section class="measure mt-14" aria-labelledby="currently">
+        <SectionLabel id="currently">Currently</SectionLabel>
+        <p>
+          {settings.now} <a href="/work">More about my work</a>
+        </p>
+      </section>
+    )
+  }
+  {
     posts.length > 0 && (
       <section
         aria-labelledby="writing"
         class="measure mt-[clamp(3.5rem,6vw,5rem)] first:mt-2"
       >
         <SectionLabel id="writing">Writing</SectionLabel>
-        <ul class="grid gap-5">
+        <ul class="grid gap-7">
           {posts.map((p) => (
             <Row
               title={p.title}
@@ -119,22 +150,6 @@ const jsonLd = [
           </a>
         </p>
       </section>
-    )
-  }
-
-  {
-    settings?.now && (
-      <p class="measure mt-15 text-desc text-muted first:mt-2">
-        {settings.now} The longer version is under{" "}
-        <a href="/work" class="text-ink">
-          Work
-        </a>{" "}
-        and{" "}
-        <a href="/about" class="text-ink">
-          About
-        </a>
-        .
-      </p>
     )
   }
 </Base>

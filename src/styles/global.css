@@ -5,13 +5,13 @@
    text-statement, text-desc, text-nav; md: (720px) and lg: (1180px). */
 @theme {
   --color-*: initial;
-  --color-page: light-dark(#f0ece9, #000000);
-  --color-ink: light-dark(#2a201d, #ededed);
-  --color-muted: light-dark(#6b5a53, #a1a1a1);
-  --color-seam: light-dark(#93857e, #5c5c5c);
-  --color-rule: light-dark(#c4b8b1, #404040);
+  --color-page: light-dark(#f0ece9, #171513);
+  --color-ink: light-dark(#2a201d, #ede8e3);
+  --color-muted: light-dark(#6b5a53, #aaa19b);
+  --color-seam: light-dark(#93857e, #756961);
+  --color-rule: light-dark(#c4b8b1, #403b37);
   --color-accent: light-dark(#2f5190, #93acdc);
-  --color-mat: light-dark(#e4ddd9, #141414);
+  --color-mat: light-dark(#e4ddd9, #211e1b);
 
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-serif: var(--font-newsreader), Georgia, serif;
@@ -20,8 +20,8 @@
 
   --text-body: 1.1875rem;
   --text-body--line-height: 1.55;
-  --text-statement: 1.3125rem;
-  --text-statement--line-height: 1.5;
+  --text-statement: 1.5rem;
+  --text-statement--line-height: 1.4;
   --text-desc: 1.0625rem;
   --text-desc--line-height: 1.5;
   --text-nav: 0.9375rem;
@@ -29,6 +29,7 @@
 
   --breakpoint-*: initial;
   --breakpoint-md: 45rem;
+  --breakpoint-sidebar: 56.25rem;
   --breakpoint-lg: 73.75rem;
 }
 
@@ -45,6 +46,8 @@
    11 + 3.5 + 36 + 3 + 14 = 67.5rem at >=1180px. */
 :root {
   color-scheme: light dark;
+  /* Keep the frame centered in the same space on short and long pages. */
+  scrollbar-gutter: stable;
   --side: 11rem;
   --sgap: 3.5rem;
   --text: 36rem;
@@ -60,6 +63,13 @@
     --side: 10rem;
     --sgap: 2.5rem;
     --frame: 48.5rem;
+  }
+}
+@media (45rem <= width < 56.25rem) {
+  :root {
+    --frame: var(--text);
+    --side: 0rem;
+    --sgap: 0rem;
   }
 }
 @media (width < 45rem) {
@@ -128,7 +138,7 @@
     padding-top: clamp(2rem, 5vw, 4.5rem);
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "head" "main" "side" "foot";
-    @variant md {
+    @variant sidebar {
       grid-template-columns: var(--side) minmax(0, 1fr);
       grid-template-rows: auto 1fr auto;
       grid-template-areas: "side head" "side main" ". foot";
@@ -301,6 +311,7 @@
     }
   }
   .shot {
+    container: frame / inline-size;
     flex: var(--a) 1 calc(var(--a) * var(--h));
     max-width: calc(var(--a) * var(--h) * 1.1);
     min-width: 0;
@@ -315,7 +326,13 @@
       flex-basis: 100%;
       max-width: none;
     }
-    .shot .cam {
+    .cam {
+      display: none;
+    }
+  }
+  /* A vertical frame can be narrow even on a three-column sheet. */
+  @container frame (width < 9rem) {
+    .cam {
       display: none;
     }
   }
@@ -330,7 +347,7 @@
     content: "";
     position: absolute;
     inset: auto 0 0;
-    height: 3px;
+    height: 4px;
     background: var(--color-accent);
   }
   /* Under each frame, one line: number, time, camera */
@@ -347,12 +364,19 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  .data .cam {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .data .no {
     font-weight: 600;
     color: var(--color-ink);
   }
   .pick .data :is(.no, .tag) {
     color: var(--color-accent);
+  }
+  .pick .tag {
+    font-weight: 700;
   }
   .slot:hover {
     outline: 1px solid var(--color-ink);

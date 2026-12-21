@@ -6,7 +6,7 @@ import { getImage } from "astro:assets";
 import type { MediaValue } from "emdash";
 
 import Photo from "@/components/Photo.astro";
-import { mediaPath } from "@/lib/media";
+import { mediaPath, srcWidths } from "@/lib/media";
 
 interface Props {
   image: MediaValue;
@@ -14,44 +14,39 @@ interface Props {
 }
 const { image, phone } = Astro.props;
 
-let source: { srcset: string; width: number; height: number } | undefined;
-if (phone?.width && phone.height) {
-  const width = Math.min(720, phone.width);
-  const height = Math.round((width * phone.height) / phone.width);
-  const img = await getImage({
-    src: new URL(mediaPath(phone), Astro.url.origin).href,
-    width,
-    height,
-    widths: [480, 960, 1440].filter((w) => w <= phone.width!),
-  });
-  source = { srcset: img.srcSet.attribute, width, height };
-}
-// Cropped square on phones, a landscape photo is drawn wider than the screen.
-const phoneVw = source
-  ? 100
-  : Math.round(100 * Math.max(1, (image.width ?? 1) / (image.height ?? 1)));
+// Crop before resizing so the pixels outside the square are never downloaded.
+const custom = phone?.width && phone.height ? phone : undefined;
+const mobile = custom ?? image;
+const limit = custom
+  ? mobile.width
+  : Math.min(image.width ?? Infinity, image.height ?? Infinity);
+const width = Math.min(720, limit ?? Infinity);
+const height = custom
+  ? Math.round((width * custom.height!) / custom.width!)
+  : width;
+const source = await getImage({
+  src: new URL(mediaPath(mobile), Astro.url.origin).href,
+  width,
+  height,
+  fit: "cover",
+  quality: 85,
+  widths: srcWidths(width, limit),
+});
 ---
 
 <picture>
-  {
-    source && (
-      <source
-        media="(width < 45rem)"
-        srcset={source.srcset}
-        sizes="100vw"
-        width={source.width}
-        height={source.height}
-      />
-    )
-  }
+  <source
+    media="(width < 45rem)"
+    srcset={source.srcSet.attribute}
+    sizes="100vw"
+    width={width}
+    height={height}
+  />
   <Photo
     image={image}
     width={1600}
-    sizes={`(width < 45rem) ${phoneVw}vw, calc(100vw - 11rem)`}
+    sizes="(width < 56.25rem) 100vw, (width < 73.75rem) calc(50vw + 24.25rem), calc(50vw + 33.75rem)"
     priority
-    class:list={[
-      "w-full",
-      !source && "max-md:aspect-square max-md:object-cover",
-    ]}
+    class="w-full"
   />
 </picture>

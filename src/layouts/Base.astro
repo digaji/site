@@ -21,6 +21,7 @@ interface Props {
   jsonLd?: Record<string, unknown>[];
   /** Side column blocks the page already shows. */
   sideOmit?: SideBlock[];
+  sidePosts?: { slug: string | null; title: string }[];
   /** "article" for posts; everything else is a website page. */
   ogType?: "website" | "article";
   /** article:published_time / modified_time, for posts. */
@@ -67,8 +68,8 @@ const isHome = Astro.url.pathname === "/";
 // On a post or a series the section is one level up: the breadcrumb links
 // to it and the nav marks it as the section, not the page.
 const onSection = current?.href === canonicalPath;
-// Pages outside the nav (not found) show their own title.
-const crumb = current?.label ?? title;
+// Keep the error breadcrumb short enough for the mobile header.
+const crumb = current?.label ?? (Astro.response.status === 404 ? "404" : title);
 const TitleTag = ownHeading ? "p" : "h1";
 let og: { url: string; width: number; height: number } | undefined;
 if (image?.width && image.height) {
@@ -124,7 +125,7 @@ if (image?.width && image.height) {
     />
     <meta
       name="theme-color"
-      content="#000000"
+      content="#171513"
       media="(prefers-color-scheme: dark)"
     />
     <link
@@ -197,9 +198,11 @@ if (image?.width && image.height) {
     </a>
     <div class="frame">
       <header
-        class="measure grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b border-rule pb-3 font-sans [grid-area:head] md:pb-3.5"
+        class="measure @container grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b border-rule pb-3 font-sans [grid-area:head] md:pb-3.5"
       >
-        <TitleTag class="text-xl/[1.3] font-semibold tracking-[-0.012em]">
+        <TitleTag
+          class="text-[1.375rem]/[1.3] font-semibold tracking-[-0.012em] max-md:text-[clamp(0.9375rem,5.9cqi,1.25rem)]"
+        >
           {
             isHome ? (
               SITE_NAME
@@ -254,7 +257,9 @@ if (image?.width && image.height) {
           </svg>
         </button>
         <nav aria-label="Main" class="col-span-2 mt-2 max-md:mt-0 max-md:-mb-2">
-          <ul class="flex flex-wrap gap-x-5 gap-y-1 text-nav">
+          <ul
+            class="flex flex-wrap gap-x-5 gap-y-1 text-nav max-[23rem]:gap-x-3 max-[22rem]:text-sm"
+          >
             {
               NAV.map((n) => (
                 <li>
@@ -276,24 +281,33 @@ if (image?.width && image.height) {
       <main id="main" class="min-w-0 pt-8 [grid-area:main] md:pt-10">
         <slot />
       </main>
-      <SideColumn {...side} />
+      <SideColumn
+        profile={current?.href === "/work" || current?.href === "/about"}
+        {...side}
+        posts={Astro.props.sidePosts ?? side.posts}
+      />
       <footer
-        class="measure pt-[clamp(4rem,8vw,6rem)] pb-12 font-sans text-sm [grid-area:foot]"
+        class="measure mt-[clamp(4rem,8vw,6rem)] border-t border-rule pt-5 pb-10 font-sans text-sm text-muted [grid-area:foot]"
       >
-        <ul class="flex gap-5">
-          {
-            ELSEWHERE.map((l) => (
-              <li>
-                <a
-                  href={l.href}
-                  class="inline-block py-2 text-muted no-underline hover:text-ink hover:underline"
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+        <div
+          class="flex flex-wrap items-center justify-between gap-x-5 gap-y-2"
+        >
+          <p>Jakarta, Indonesia</p>
+          <ul class="flex flex-wrap gap-x-5">
+            {
+              [...ELSEWHERE, { href: "/rss.xml", label: "RSS" }].map((l) => (
+                <li>
+                  <a
+                    href={l.href}
+                    class="inline-block py-2 text-muted no-underline hover:text-ink hover:underline"
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </footer>
     </div>
     <script>

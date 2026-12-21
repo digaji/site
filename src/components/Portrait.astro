@@ -1,0 +1,35 @@
+---
+import type { MediaValue } from "emdash";
+import { Image } from "emdash/ui";
+
+import { SITE_NAME } from "@/lib/site";
+
+interface Props {
+  image: MediaValue;
+  width: 80 | 128 | 160;
+  class?: string;
+}
+
+const { image, width, class: className } = Astro.props;
+// Size for the visible crop. Scaling a wider original by width alone
+// leaves too few pixels vertically on high-density displays.
+const height = (width * 5) / 4;
+const limit = Math.min(
+  image.width ?? Infinity,
+  Math.floor(((image.height ?? Infinity) * 4) / 5),
+);
+const widths = [
+  ...new Set([1, 2, 3].map((scale) => Math.min(width * scale, limit))),
+];
+---
+
+<Image
+  image={image}
+  alt={image.alt || SITE_NAME}
+  width={width}
+  height={height}
+  {...{ widths }}
+  quality={94}
+  sizes={`${width / 16}rem`}
+  class:list={["aspect-4/5 object-cover object-[50%_20%]", className]}
+/>

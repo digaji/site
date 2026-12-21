@@ -15,6 +15,7 @@ const summary = (w: { position?: string; summary?: string }) =>
 
 <Base
   title="Work"
+  sideOmit={["writing", "photos"]}
   description="Roles, projects, community work and education of Jason Jeremy Wijadi."
 >
   {
@@ -26,12 +27,12 @@ const summary = (w: { position?: string; summary?: string }) =>
         <SectionLabel id={g.kind}>{g.label}</SectionLabel>
         <ul>
           {g.items.map((w) => (
-            <li class="flex flex-col not-first:mt-5 lg:block">
-              {w.photo && (
+            <li class="flex flex-col not-first:mt-6 lg:block">
+              {g.kind !== "community" && w.photo && (
                 <figure class="margin-photo order-last max-lg:mt-3.5 max-lg:w-64 max-md:w-full">
                   <Photo
                     image={w.photo}
-                    width={256}
+                    width={680}
                     sizes="(width < 45rem) 100vw, (width < 73.75rem) 16rem, 14rem"
                     class="max-h-48 w-auto max-w-full max-md:max-h-none max-md:w-full"
                   />
@@ -45,6 +46,7 @@ const summary = (w: { position?: string; summary?: string }) =>
               <Row
                 as="div"
                 heading
+                prominent={g.kind === "role" && w.current}
                 variant="name"
                 title={w.name}
                 href={w.link}
@@ -56,6 +58,28 @@ const summary = (w: { position?: string; summary?: string }) =>
             </li>
           ))}
         </ul>
+        {g.kind === "community" && g.items.some((w) => w.photo) && (
+          <div class="mt-6 grid gap-4 min-[32rem]:grid-cols-2 lg:-mr-[calc(var(--mgap)+var(--marg))]">
+            {g.items.map(
+              (w) =>
+                w.photo && (
+                  <figure class="min-w-0">
+                    <Photo
+                      image={w.photo}
+                      width={480}
+                      sizes="(width < 32rem) 100vw, (width < 45rem) 50vw, (width < 73.75rem) 18rem, 26rem"
+                      class="aspect-3/2 w-full object-cover"
+                    />
+                    {w.photo_caption && (
+                      <figcaption class="pt-2 text-nav/[1.4] text-muted italic">
+                        {w.photo_caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                ),
+            )}
+          </div>
+        )}
       </section>
     ))
   }

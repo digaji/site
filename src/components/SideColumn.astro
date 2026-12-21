@@ -6,47 +6,57 @@
 import type { MediaValue } from "emdash";
 
 import Photo from "@/components/Photo.astro";
+import Portrait from "@/components/Portrait.astro";
 import SectionLabel from "@/components/SectionLabel.astro";
-import { SITE_NAME } from "@/lib/site";
+import { ELSEWHERE } from "@/lib/site";
 
 export type SideBlock = "writing" | "photos";
 
 // Base fetches this in its frontmatter (getSide in lib/content.ts).
 interface Props {
+  profile?: boolean;
   portrait?: MediaValue;
   posts: { slug: string | null; title: string }[];
   thumbs: { slug: string; title: string; image: MediaValue }[];
 }
-const { portrait, posts, thumbs } = Astro.props;
+const { profile, portrait, posts, thumbs } = Astro.props;
 const portraitOnly = posts.length === 0 && thumbs.length === 0;
 ---
 
 {
-  (portrait || !portraitOnly) && (
+  (profile || portrait || !portraitOnly) && (
     <aside
       class:list={[
-        "grid content-start gap-8 font-sans [grid-area:side] max-md:mt-24 md:gap-9 max-md:[&_h2]:text-muted",
-        portraitOnly && "max-md:hidden",
+        "grid content-start gap-8 font-sans [grid-area:side] max-sidebar:mt-16 sidebar:gap-9 max-sidebar:[&_h2]:text-muted",
+        portraitOnly && "max-sidebar:hidden",
       ]}
       aria-label="Around the site"
     >
       {portrait && (
-        <Photo
+        <Portrait
           image={portrait}
-          alt={portrait.alt || SITE_NAME}
           width={128}
-          sizes="128px"
-          class="aspect-4/5 w-32 object-cover object-[50%_20%] max-md:hidden"
+          class="w-32 max-sidebar:hidden"
         />
+      )}
+      {profile && (
+        <div class="grid gap-2 text-sm text-muted max-sidebar:hidden">
+          <p>Jakarta, Indonesia</p>
+          {ELSEWHERE.map((l) => (
+            <a class="w-fit" href={l.href}>
+              {l.label}
+            </a>
+          ))}
+        </div>
       )}
       {posts.length > 0 && (
         <section aria-labelledby="side-writing">
           <SectionLabel id="side-writing">Writing</SectionLabel>
-          <ul class="grid gap-2.5 font-serif text-base/[1.35] max-md:gap-0">
+          <ul class="grid gap-2.5 font-serif text-base/[1.35] max-sidebar:gap-0">
             {posts.map((p) => (
               <li>
                 <a
-                  class="no-underline hover:underline max-md:block max-md:py-2.5"
+                  class="no-underline hover:underline max-sidebar:block max-sidebar:py-2.5"
                   href={`/writing/${p.slug}`}
                 >
                   {p.title}
@@ -59,7 +69,7 @@ const portraitOnly = posts.length === 0 && thumbs.length === 0;
       {thumbs.length > 0 && (
         <section aria-labelledby="side-photos">
           <SectionLabel id="side-photos">Photos</SectionLabel>
-          <ul class="grid grid-cols-4 gap-1.5 md:grid-cols-2 md:gap-2">
+          <ul class="grid grid-cols-4 gap-1.5 sidebar:grid-cols-2 sidebar:gap-2">
             {thumbs.map((t, i) => {
               // Several frames of one series: the first is its link.
               const repeat = thumbs.findIndex((o) => o.slug === t.slug) < i;
@@ -76,7 +86,7 @@ const portraitOnly = posts.length === 0 && thumbs.length === 0;
                       image={t.image}
                       alt=""
                       width={84}
-                      sizes="(width < 45rem) 25vw, 84px"
+                      sizes="(width < 56.25rem) 25vw, 84px"
                       class="aspect-3/2 w-full object-cover"
                     />
                   </a>

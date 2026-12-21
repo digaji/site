@@ -18,6 +18,7 @@ interface Props {
   variant?: "title" | "name";
   /** Render the title as an h3 (work entries). */
   heading?: boolean;
+  prominent?: boolean;
   as?: "li" | "div";
 }
 
@@ -30,21 +31,25 @@ const {
   desc,
   variant = "title",
   heading = false,
+  prominent = false,
   as: Tag = "li",
 } = Astro.props;
 const titleClass =
   variant === "name"
-    ? "font-sans text-nav/7 font-semibold tracking-[-0.005em]"
-    : "text-lg/normal";
+    ? [
+        "font-sans font-semibold tracking-[-0.005em]",
+        prominent ? "text-lg/7" : "text-base/7",
+      ]
+    : "text-xl/[1.35]";
 const TitleTag = heading ? "h3" : "div";
 const sideClass =
-  "font-sans text-sm text-muted tabular-nums max-md:mt-0.5 max-md:mb-1 md:text-right md:whitespace-nowrap";
+  "font-sans text-sm text-muted tabular-nums max-md:mt-1 md:text-right md:whitespace-nowrap";
 ---
 
 <Tag
   class="grid grid-cols-1 items-baseline gap-x-6 md:grid-cols-[minmax(0,1fr)_auto]"
 >
-  <TitleTag class={titleClass}>
+  <TitleTag class:list={titleClass}>
     {href ? <a href={href}>{title}</a> : title}
   </TitleTag>
   {
@@ -56,7 +61,7 @@ const sideClass =
       meta && <span class={sideClass}>{meta}</span>
     )
   }
-  {desc && <p class="text-desc text-muted md:col-span-full">{desc}</p>}
+  {desc && <p class="mt-1 text-desc text-muted md:col-span-full">{desc}</p>}
   {
     Astro.slots.has("default") && (
       <div class="md:col-span-full">

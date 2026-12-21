@@ -14,7 +14,7 @@ const years = byYear(await getSeries(Astro), (s) => s.date ?? s.publishedAt);
 <Base
   title="Photos"
   description={`Photographs by ${SITE_NAME}.`}
-  sideOmit={["photos"]}
+  sideOmit={["writing", "photos"]}
 >
   {
     years.map((g, i) => (

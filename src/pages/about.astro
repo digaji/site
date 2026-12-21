@@ -1,5 +1,5 @@
 ---
-import Photo from "@/components/Photo.astro";
+import Portrait from "@/components/Portrait.astro";
 import Prose from "@/components/Prose.astro";
 import Base from "@/layouts/Base.astro";
 import { getSettings } from "@/lib/content";
@@ -26,6 +26,7 @@ const person = {
 ---
 
 <Base
+  sideOmit={["writing", "photos"]}
   title="About"
   description={description}
   image={portrait}
@@ -33,13 +34,7 @@ const person = {
 >
   {
     portrait && (
-      <Photo
-        image={portrait}
-        alt={portrait.alt || SITE_NAME}
-        width={160}
-        sizes="10rem"
-        class="mb-8 aspect-4/5 w-40 object-cover object-[50%_20%] md:hidden"
-      />
+      <Portrait image={portrait} width={160} class="mb-8 w-40 sidebar:hidden" />
     )
   }
   <Prose value={settings?.about} />

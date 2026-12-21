@@ -15,7 +15,14 @@ const { photos } = Astro.props;
       ><path d="M12.5 4 6.5 10l6 6"></path></svg
     >
   </button>
-  <div class="stage" data-stage><img data-img alt="" /></div>
+  <div class="stage" data-stage><img data-img draggable="false" alt="" /></div>
+  <button type="button" class="zoom" data-zoom aria-label="Zoom in" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="8.5" cy="8.5" r="5.75"></circle>
+      <path d="m13 13 4.5 4.5M6 8.5h5"></path>
+      <path class="plus" d="M8.5 6v5"></path>
+    </svg>
+  </button>
   <button type="button" class="next" data-next aria-label="Next photo">
     <svg viewBox="0 0 20 20" aria-hidden="true"
       ><path d="m7.5 4 6 6-6 6"></path></svg
@@ -60,7 +67,7 @@ const { photos } = Astro.props;
     margin: 0;
     padding: 0;
     border: 0;
-    background: var(--color-page);
+    background: light-dark(var(--color-page), #000);
     color: var(--color-ink);
     overflow: hidden;
   }
@@ -69,7 +76,7 @@ const { photos } = Astro.props;
     outline: none;
   }
   .viewer::backdrop {
-    background: var(--color-page);
+    background: light-dark(var(--color-page), #000);
   }
   .viewer[open] {
     display: grid;
@@ -88,8 +95,8 @@ const { photos } = Astro.props;
     color: var(--color-ink);
   }
   svg {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.5;
@@ -109,14 +116,40 @@ const { photos } = Astro.props;
     place-self: start center;
     margin-top: 0.875rem;
   }
+  .zoom {
+    grid-area: 1 / 1 / -1;
+    place-self: start center;
+    margin-top: 0.875rem;
+  }
   .stage {
     grid-area: 2 / 2;
+    min-width: 0;
     display: grid;
     place-items: center;
   }
   .stage img {
     max-width: none;
     outline: none;
+  }
+  .stage:has(+ .zoom:not([hidden])) img {
+    cursor: zoom-in;
+  }
+  .stage[data-zoomed] {
+    display: block;
+    place-self: center;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .stage[data-zoomed] img {
+    cursor: zoom-out;
+    user-select: none;
+  }
+  .stage[data-zoomed] img:active {
+    cursor: grabbing;
+  }
+  .stage[data-zoomed] + .zoom .plus {
+    display: none;
   }
   /* Caption, place and camera in the contact sheet's data style, under the
      photo and as wide as it is (--info-x is the photo's inset). The script
@@ -184,6 +217,11 @@ const { photos } = Astro.props;
     }
     .next {
       grid-column: 2;
+    }
+    .zoom {
+      grid-area: 5 / 3;
+      margin: 0 0 0.5rem;
+      place-self: center start;
     }
     .close {
       grid-column: 3;

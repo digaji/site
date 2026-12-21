@@ -6,7 +6,7 @@ import Viewer from "@/components/Viewer.astro";
 import Base from "@/layouts/Base.astro";
 import { getOneSeries } from "@/lib/content";
 import { formatLongDate, isoDate } from "@/lib/format";
-import { mediaPath } from "@/lib/media";
+import { mediaPath, srcWidths } from "@/lib/media";
 import { frameInfo, sheetFrames } from "@/lib/photos";
 import { SITE_NAME } from "@/lib/site";
 import type { ViewerPhoto } from "@/scripts/viewer";
@@ -14,7 +14,7 @@ import type { ViewerPhoto } from "@/scripts/viewer";
 const series = await getOneSeries(Astro, Astro.params.slug ?? "");
 if (!series) return Astro.rewrite("/404");
 
-// Each frame links to a large rendition (up to 2400px wide); the viewer
+// Each frame links to a large rendition (up to 3840px wide); the viewer
 // picks from the same set by its srcset.
 const frames = await Promise.all(
   sheetFrames(series.photos ?? []).map(async (f) => {
@@ -22,12 +22,13 @@ const frames = await Promise.all(
     const alt = f.image.alt || f.caption || `Frame ${f.no}`;
     const original = new URL(mediaPath(f.image), Astro.url.origin).href;
     if (!width || !height) return { ...f, alt, large: { src: original } };
-    const w = Math.min(2400, width);
+    const w = Math.min(3840, width);
     const img = await getImage({
       src: original,
       width: w,
       height: Math.round((w * height) / width),
-      widths: [960, 1600, 2400].filter((x) => x < w).concat(w),
+      quality: 85,
+      widths: srcWidths(1600, w).filter((x) => x >= Math.min(640, w)),
     });
     return {
       ...f,
@@ -58,7 +59,7 @@ const description =
   title={series.title}
   description={description}
   image={cover?.image}
-  sideOmit={["photos"]}
+  sideOmit={["photos", "writing"]}
 >
   <div class="measure">
     <h1
@@ -106,8 +107,8 @@ const description =
                 <Photo
                   image={f.image}
                   alt={f.alt}
-                  width={Math.round(f.aspect * 240)}
-                  sizes={`(width < 45rem) ${f.panorama ? 100 : Math.round(f.aspect * 34)}vw, ${Math.round(f.aspect * 235)}px`}
+                  width={Math.round(f.aspect * 360)}
+                  sizes={`${i === 0 ? "" : "auto, "}(width < 45rem) ${f.panorama ? 100 : Math.ceil(f.aspect * 46)}vw, max(${Math.ceil(f.aspect * 180)}px, ${(f.aspect * 15).toFixed(2)}vw)`}
                   class="size-full object-cover"
                   priority={i === 0}
                 />

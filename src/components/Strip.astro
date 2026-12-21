@@ -12,11 +12,13 @@ interface Props {
 }
 const { frames, href, label } = Astro.props;
 const aspect = (i: MediaValue) => (i.width ?? 3) / (i.height ?? 2);
-// Each frame's width: a third of the window on phones; above that about
-// 7.6% of the window per unit of aspect ratio (see .strip in global.css).
 // Six 3:2 frames fill the row (9); from 7.5 the row is stretched to fill.
 const full = frames.reduce((t, f) => t + aspect(f.image), 0) >= 7.5;
-const sizes = (a: number) => `(width < 45rem) 33vw, ${(7.6 * a).toFixed(1)}vw`;
+// A panorama in a 3:2 slot needs extra horizontal pixels to cover its height.
+const columns = Math.min(frames.length, 3);
+const mobileWidth = (a: number) => Math.max(1, a / 1.5) / columns;
+const sizes = (a: number) =>
+  `(width < 45rem) ${(100 * mobileWidth(a)).toFixed(2)}vw, ${(8.5 * a).toFixed(1)}vw`;
 ---
 
 <!-- The series title above is the link a keyboard or screen reader uses. -->
@@ -29,7 +31,12 @@ const sizes = (a: number) => `(width < 45rem) 33vw, ${(7.6 * a).toFixed(1)}vw`;
             <Photo
               image={f.image}
               alt={f.image.alt || label}
-              width={Math.round(120 * aspect(f.image))}
+              width={Math.ceil(
+                Math.max(
+                  180 * aspect(f.image),
+                  720 * mobileWidth(aspect(f.image)),
+                ),
+              )}
               sizes={sizes(aspect(f.image))}
               class="size-full object-cover"
             />

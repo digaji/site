@@ -12,7 +12,7 @@ const years = byYear(await getPosts(Astro), (p) => p.publishedAt);
 <Base
   title="Writing"
   description={`Writing by ${SITE_NAME}.`}
-  sideOmit={["writing"]}
+  sideOmit={["writing", "photos"]}
 >
   {
     years.map((g, i) => (
@@ -21,7 +21,7 @@ const years = byYear(await getPosts(Astro), (p) => p.publishedAt);
         class:list={["measure", i > 0 ? "mt-15 max-md:mt-12" : "mt-2"]}
       >
         <SectionLabel id={`y${g.year}`}>{g.year}</SectionLabel>
-        <ul class="grid gap-5">
+        <ul class="grid gap-7">
           {g.items.map((p) => (
             <Row
               title={p.title}

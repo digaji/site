@@ -9,13 +9,13 @@ export function mediaPath(image: {
   return `/_emdash/api/media/file/${typeof key === "string" ? key : image.id}`;
 }
 
-const LADDER = [240, 480, 960, 1600, 2400];
+// Use shared cacheable widths, including a native-size last step when
+// the source falls between steps. A large display tops out at 4K.
+const LADDER = [
+  240, 360, 480, 640, 800, 960, 1200, 1440, 1600, 1920, 2400, 2880, 3200, 3840,
+];
 
-/** Source widths for an image shown at most `width` CSS px wide: one fixed
- * ladder for the whole site, up to the first step that covers 2x screens,
- * never above the original's width. */
 export function srcWidths(width: number, original = Infinity): number[] {
-  const top = LADDER.find((x) => x >= width * 2) ?? Infinity;
-  const widths = LADDER.filter((x) => x <= top && x <= original);
-  return widths.length ? widths : [Math.min(width, original)];
+  const top = Math.min(original, LADDER.find((x) => x >= width * 3) ?? 3840);
+  return [...LADDER.filter((x) => x < top), top];
 }
