@@ -24,8 +24,10 @@ if (dlg && data) {
   const $ = <T extends HTMLElement>(sel: string) => dlg.querySelector<T>(sel)!;
   const stage = $("[data-stage]");
   const img = $<HTMLImageElement>("[data-img]");
+  const overview = $<HTMLImageElement>("[data-overview]");
+  const finder = $(".finder");
+  const visible = $("[data-window]");
   const zoom = $<HTMLButtonElement>("[data-zoom]");
-  const desktop = matchMedia("(pointer: fine)");
   const info = $("[data-info]");
   const prev = $("[data-prev]");
   const head = $("[data-head]");
@@ -49,7 +51,7 @@ if (dlg && data) {
     stage.removeAttribute("data-zoomed");
     stage.style.removeProperty("width");
     stage.style.removeProperty("height");
-    zoom.ariaLabel = zoom.title = "Zoom in";
+    zoom.ariaLabel = "Zoom in";
   };
 
   // Size the photo to the room the details and controls leave, and set the
@@ -64,7 +66,7 @@ if (dlg && data) {
       img.style.width = `${w}px`;
       img.style.height = `${w / ratio}px`;
       img.sizes = `${Math.ceil(w)}px`;
-      zoom.hidden = !desktop.matches || p.width <= w;
+      zoom.disabled = p.width <= w;
     };
     if (short.matches) {
       size(Math.min(sw, ratio * (dlg.clientHeight - 32)));
@@ -85,26 +87,50 @@ if (dlg && data) {
     size(w);
   };
 
+  const updateFinder = () => {
+    if (!stage.hasAttribute("data-zoomed")) return;
+    const {
+      scrollLeft,
+      scrollTop,
+      scrollWidth,
+      scrollHeight,
+      clientWidth,
+      clientHeight,
+    } = stage;
+    visible.style.width = `${(100 * clientWidth) / scrollWidth}%`;
+    visible.style.height = `${(100 * clientHeight) / scrollHeight}%`;
+    visible.style.left = `${(100 * scrollLeft) / scrollWidth}%`;
+    visible.style.top = `${(100 * scrollTop) / scrollHeight}%`;
+  };
+  stage.addEventListener("scroll", updateFinder);
+
   const toggleZoom = (x = 0.5, y = 0.5) => {
-    if (zoom.hidden) return;
+    if ((window.visualViewport?.scale ?? 1) > 1.01) return;
     if (stage.hasAttribute("data-zoomed")) return fit();
     const { width, height } = img.getBoundingClientRect();
     const scale = Math.min(2, photos[index].width / width);
+    if (scale <= 1) return;
+    // Reuse the fitted rendition, even when zoom requests a larger source.
+    overview.src = img.currentSrc || img.src;
+    const fraction = Math.min(0.23, 156 / Math.max(width, height));
+    finder.style.width = `${width * fraction}px`;
+    finder.style.height = `${height * fraction}px`;
     stage.style.width = `${width}px`;
     stage.style.height = `${height}px`;
     stage.setAttribute("data-zoomed", "");
     img.style.width = `${width * scale}px`;
     img.style.height = `${height * scale}px`;
     img.sizes = `${Math.ceil(width * scale)}px`;
-    stage.scrollTo(x * width * (scale - 1), y * height * (scale - 1));
-    zoom.ariaLabel = zoom.title = "Zoom out";
+    // Center the selected detail. Native scrolling clamps at the image edges.
+    stage.scrollTo(width * (x * scale - 0.5), height * (y * scale - 0.5));
+    updateFinder();
+    zoom.ariaLabel = "Zoom out";
   };
 
-  zoom.addEventListener("click", () => toggleZoom());
-  desktop.addEventListener("change", fit);
   let dragged = false;
-  img.addEventListener("click", (e) => {
-    if (dragged || e.pointerType === "touch") return;
+  zoom.addEventListener("click", (e) => {
+    if (e.detail === 0) return toggleZoom();
+    if (dragged) return;
     const rect = img.getBoundingClientRect();
     toggleZoom(
       (e.clientX - rect.left) / rect.width,
@@ -184,7 +210,7 @@ if (dlg && data) {
         dlg.showModal();
         show(Number(a.dataset.viewerIndex));
         // The dialog itself takes focus: arrows work at once, Tab reaches
-        // Previous, Next and Close.
+        // Previous, the photo, Next and Close.
         dlg.focus();
       }),
     );
@@ -215,7 +241,12 @@ if (dlg && data) {
   );
   dlg.addEventListener("touchend", (e) => {
     // Zoomed in, a drag looks around the photo.
-    if (x0 === null || (window.visualViewport?.scale ?? 1) > 1.01) return;
+    if (
+      x0 === null ||
+      stage.hasAttribute("data-zoomed") ||
+      (window.visualViewport?.scale ?? 1) > 1.01
+    )
+      return;
     const dx = e.changedTouches[0].clientX - x0;
     const dy = e.changedTouches[0].clientY - y0;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy))
