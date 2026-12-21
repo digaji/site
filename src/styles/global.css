@@ -361,7 +361,7 @@
 
   /* A strip of a series' frames (home, photos index): one row of one height
      on the sheet's width, about six 3:2 frames; fewer frames stay their
-     size, and a row too wide trims its frames' sides. Phones show the first
+     size, and a row a little too wide or too short trims its frames to fit. Phones show the first
      three as equal 3:2 frames. */
   .strip {
     margin-top: 1rem;
@@ -370,6 +370,12 @@
     --h: calc((100cqw - 20px) / 9);
     display: flex;
     gap: 4px;
+  }
+  /* A nearly full row (.full) widens its frames to reach the edge */
+  .strip.full li {
+    @variant md {
+      flex-grow: var(--a);
+    }
   }
   .strip li {
     flex: 0 1 calc(var(--a) * var(--h));

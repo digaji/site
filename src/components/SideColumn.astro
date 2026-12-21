@@ -60,23 +60,29 @@ const portraitOnly = posts.length === 0 && thumbs.length === 0;
         <section aria-labelledby="side-photos">
           <SectionLabel id="side-photos">Photos</SectionLabel>
           <ul class="grid grid-cols-4 gap-1.5 md:grid-cols-2 md:gap-2">
-            {thumbs.map((t) => (
-              <li>
-                <a
-                  class="block"
-                  href={`/photos/${t.slug}`}
-                  aria-label={t.title}
-                >
-                  <Photo
-                    image={t.image}
-                    alt=""
-                    width={84}
-                    sizes="(width < 45rem) 25vw, 84px"
-                    class="aspect-3/2 w-full object-cover"
-                  />
-                </a>
-              </li>
-            ))}
+            {thumbs.map((t, i) => {
+              // Several frames of one series: the first is its link.
+              const repeat = thumbs.findIndex((o) => o.slug === t.slug) < i;
+              return (
+                <li>
+                  <a
+                    class="block"
+                    href={`/photos/${t.slug}`}
+                    aria-label={t.title}
+                    aria-hidden={repeat ? "true" : undefined}
+                    tabindex={repeat ? -1 : undefined}
+                  >
+                    <Photo
+                      image={t.image}
+                      alt=""
+                      width={84}
+                      sizes="(width < 45rem) 25vw, 84px"
+                      class="aspect-3/2 w-full object-cover"
+                    />
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

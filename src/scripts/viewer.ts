@@ -25,13 +25,17 @@ if (dlg && data) {
   const stage = $("[data-stage]");
   const img = $<HTMLImageElement>("[data-img]");
   const info = $("[data-info]");
-  const bar = $(".bar");
+  const prev = $("[data-prev]");
+  const head = $("[data-head]");
   const count = $("[data-count]");
   const pick = $("[data-pick]");
   const caption = $("[data-caption]");
   const place = $("[data-place]");
   const gear = $("[data-gear]");
-  const wideLayout = matchMedia("(min-width: 1024px)");
+  // The same condition as the rail layout in Viewer.astro
+  const wideLayout = matchMedia(
+    "(min-width: 1024px), (min-width: 640px) and (max-height: 540px)",
+  );
   let index = 0;
   let opener: HTMLElement | null = null;
 
@@ -42,15 +46,29 @@ if (dlg && data) {
     const p = photos[index];
     const ratio = p.width / p.height;
     const sw = stage.clientWidth;
-    // Narrow screens: whatever height the details and controls leave.
-    const sh = wideLayout.matches
-      ? stage.clientHeight
-      : dlg.clientHeight - info.offsetHeight - bar.offsetHeight - 16;
-    const w = Math.min(sw, Math.max(sh, 96) * ratio);
+    // Narrow screens: whatever height the details and controls leave. The
+    // details go in one column under a slim photo, which changes their
+    // height, so that case is measured again.
+    const width = () =>
+      Math.min(
+        sw,
+        ratio *
+          (wideLayout.matches
+            ? stage.clientHeight
+            : Math.max(
+                96,
+                dlg.clientHeight - info.offsetHeight - prev.offsetHeight - 24,
+              )),
+      );
+    let w = width();
+    const slim = !wideLayout.matches && w < 480;
+    info.toggleAttribute("data-slim", slim);
+    w = width();
     img.style.width = `${w}px`;
     img.style.height = `${w / ratio}px`;
     img.sizes = `${Math.ceil(w)}px`;
-    let x = 0;
+    // The details hang from the photo's left edge.
+    let x = (sw - w) / 2;
     if (wideLayout.matches) {
       const cols = getComputedStyle(info).gridTemplateColumns.split(" ");
       const need =
@@ -86,6 +104,7 @@ if (dlg && data) {
     img.style.backgroundColor = p.color ?? "";
     count.textContent = `${index + 1} of ${photos.length}`;
     pick.hidden = !p.pick;
+    head.hidden = !p.caption && !p.pick;
     caption.textContent = p.caption;
     caption.hidden = !p.caption;
     lines(place, p.place);
@@ -116,7 +135,7 @@ if (dlg && data) {
       }),
     );
 
-  $("[data-prev]").addEventListener("click", () => show(index - 1));
+  prev.addEventListener("click", () => show(index - 1));
   $("[data-next]").addEventListener("click", () => show(index + 1));
   $("[data-close]").addEventListener("click", () => dlg.close());
   img.addEventListener("load", () => (img.style.backgroundColor = ""));

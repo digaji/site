@@ -14,11 +14,13 @@ const { frames, href, label } = Astro.props;
 const aspect = (i: MediaValue) => (i.width ?? 3) / (i.height ?? 2);
 // Each frame's width: a third of the window on phones; above that about
 // 7.6% of the window per unit of aspect ratio (see .strip in global.css).
+// Six 3:2 frames fill the row (9); from 7.5 the row is stretched to fill.
+const full = frames.reduce((t, f) => t + aspect(f.image), 0) >= 7.5;
 const sizes = (a: number) => `(width < 45rem) 33vw, ${(7.6 * a).toFixed(1)}vw`;
 ---
 
 <!-- The series title above is the link a keyboard or screen reader uses. -->
-<div class="sheet strip" aria-hidden="true">
+<div class:list={["sheet strip", full && "full"]} aria-hidden="true">
   <ul>
     {
       frames.map((f) => (
