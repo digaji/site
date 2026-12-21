@@ -42,11 +42,11 @@ const portraitOnly = posts.length === 0 && thumbs.length === 0;
       {posts.length > 0 && (
         <section aria-labelledby="side-writing">
           <SectionLabel id="side-writing">Writing</SectionLabel>
-          <ul class="grid gap-2.5 font-serif text-base/[1.35] max-md:gap-0.5">
+          <ul class="grid gap-2.5 font-serif text-base/[1.35] max-md:gap-0">
             {posts.map((p) => (
               <li>
                 <a
-                  class="no-underline hover:underline max-md:block max-md:py-1.5"
+                  class="no-underline hover:underline max-md:block max-md:py-2.5"
                   href={`/writing/${p.slug}`}
                 >
                   {p.title}

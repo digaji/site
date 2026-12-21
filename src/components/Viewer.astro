@@ -116,6 +116,7 @@ const { photos } = Astro.props;
   }
   .stage img {
     max-width: none;
+    outline: none;
   }
   /* Caption, place and camera in the contact sheet's data style, under the
      photo and as wide as it is (--info-x is the photo's inset). The script
@@ -141,7 +142,7 @@ const { photos } = Astro.props;
   }
   .info[data-cols="3"] {
     grid-template-columns:
-      minmax(0, 16rem) minmax(0, 15rem)
+      minmax(0, 24rem) minmax(0, 15rem)
       minmax(0, 22rem);
   }
   .caption {
@@ -188,6 +189,12 @@ const { photos } = Astro.props;
       grid-column: 3;
       place-self: center end;
       margin-right: calc(var(--vg) - 0.75rem);
+    }
+  }
+  /* A phone held sideways: the photo alone, as tall as the screen allows */
+  @media (min-width: 640px) and (max-height: 540px) {
+    .info {
+      display: none;
     }
   }
   @media (prefers-reduced-motion: no-preference) {

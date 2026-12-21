@@ -36,6 +36,8 @@ if (dlg && data) {
   const sideArrows = matchMedia(
     "(min-width: 1024px), (min-width: 640px) and (max-height: 540px)",
   );
+  // A phone held sideways: the photo alone, its details hidden (Viewer.astro)
+  const short = matchMedia("(min-width: 640px) and (max-height: 540px)");
   let index = 0;
   let opener: HTMLElement | null = null;
 
@@ -46,9 +48,16 @@ if (dlg && data) {
     const p = photos[index];
     const ratio = p.width / p.height;
     const sw = stage.clientWidth;
+    if (short.matches) {
+      const w = Math.min(sw, ratio * (dlg.clientHeight - 32));
+      img.style.width = `${w}px`;
+      img.style.height = `${w / ratio}px`;
+      img.sizes = `${Math.ceil(w)}px`;
+      return;
+    }
     // Kept clear: a margin above and below with the arrows at the sides, or
     // the row of controls along the bottom.
-    const keep = sideArrows.matches ? 40 : prev.offsetHeight + 24;
+    const keep = sideArrows.matches ? 40 : prev.offsetHeight + 40;
     // The details' columns follow the photo's width, and their height sets
     // the photo's, so this settles over a few passes.
     let w = 0;
@@ -137,7 +146,8 @@ if (dlg && data) {
   dlg.addEventListener(
     "touchstart",
     (e) => {
-      x0 = e.touches[0].clientX;
+      // One finger swipes; two are a pinch.
+      x0 = e.touches.length === 1 ? e.touches[0].clientX : null;
       y0 = e.touches[0].clientY;
     },
     { passive: true },
