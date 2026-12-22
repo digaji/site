@@ -46,8 +46,8 @@ const {
   ownHeading = false,
 } = Astro.props;
 
-// Cached at the edge for an hour; EmDash purges by collection tag when an
-// entry changes. Set before the first await: the response headers go out
+// Cached at the edge for an hour, then served stale for up to a day while a
+// fresh copy renders; EmDash purges by collection tag when an entry changes. Set before the first await: the response headers go out
 // then, so cache hints from queries after that point (in a layout or a
 // component) are lost. Pages query in their own frontmatter; the side column
 // and header read these three collections, tagged here up front.
@@ -56,7 +56,11 @@ if (
   Astro.response.status === 200 &&
   !Astro.locals.queryFailed
 )
-  Astro.cache.set({ maxAge: 3600, tags: ["settings", "posts", "series"] });
+  Astro.cache.set({
+    maxAge: 3600,
+    swr: 86400,
+    tags: ["settings", "posts", "series"],
+  });
 
 const side = await getSide(Astro, sideOmit);
 const site = Astro.site ?? Astro.url;

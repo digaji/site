@@ -9,7 +9,7 @@ import { xmlEscape } from "@/lib/feed";
 import { SITE_NAME } from "@/lib/site";
 
 if (Astro.cache?.enabled)
-  Astro.cache.set({ maxAge: 3600, tags: ["settings", "posts"] });
+  Astro.cache.set({ maxAge: 3600, swr: 86400, tags: ["settings", "posts"] });
 const [posts, settings] = await Promise.all([
   getPosts(Astro, 50),
   getSettings(Astro),
