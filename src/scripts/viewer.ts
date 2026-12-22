@@ -1,6 +1,9 @@
 // The photo viewer on a series page: a modal <dialog> opened from any frame.
-// The URL never changes. Frames are links to the large image, so without
-// this script they simply open it.
+// The URL never changes; Back closes the photo (src/lib/viewer-nav.ts).
+// Frames are links to the large image, so without this script they simply
+// open it.
+
+import { keyTarget, viewerHistory } from "@/lib/viewer-nav";
 
 export interface ViewerPhoto {
   src: string;
@@ -43,7 +46,6 @@ if (dlg && data) {
   // A phone held sideways: the photo alone, its details hidden (Viewer.astro)
   const short = matchMedia("(min-width: 640px) and (max-height: 540px)");
   let index = 0;
-  let opener: HTMLElement | null = null;
 
   // Keep the fitted rectangle in the layout. Its native scroll area lets
   // a trackpad pan the enlarged image without moving the caption or controls.
@@ -200,31 +202,45 @@ if (dlg && data) {
     }
   };
 
-  document
-    .querySelectorAll<HTMLAnchorElement>("a[data-viewer-index]")
-    .forEach((a) =>
-      a.addEventListener("click", (e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        opener = a;
-        dlg.showModal();
-        show(Number(a.dataset.viewerIndex));
-        // The dialog itself takes focus: arrows work at once, Tab reaches
-        // Previous, the photo, Next and Close.
-        dlg.focus();
-      }),
-    );
+  const frames = [
+    ...document.querySelectorAll<HTMLAnchorElement>("a[data-viewer-index]"),
+  ];
+  const open = (i: number) => {
+    if (!dlg.open) dlg.showModal();
+    show(i);
+    // The dialog itself takes focus: arrows work at once, Tab reaches
+    // Previous, the photo, Next and Close.
+    dlg.focus();
+  };
+  const nav = viewerHistory(history, { open, close: () => dlg.close() });
+  const move = (i: number) => {
+    show(i);
+    nav.moved(index);
+  };
+  frames.forEach((a, i) =>
+    a.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      nav.opened(i);
+      open(i);
+    }),
+  );
+  window.addEventListener("popstate", nav.popped);
 
-  prev.addEventListener("click", () => show(index - 1));
-  $("[data-next]").addEventListener("click", () => show(index + 1));
+  prev.addEventListener("click", () => move(index - 1));
+  $("[data-next]").addEventListener("click", () => move(index + 1));
   $("[data-close]").addEventListener("click", () => dlg.close());
   img.addEventListener("load", () => (img.style.backgroundColor = ""));
-  dlg.addEventListener("close", () => opener?.focus());
+  dlg.addEventListener("close", () => {
+    nav.closed();
+    frames[index]?.focus();
+  });
   dlg.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft") show(index - 1);
-    else if (e.key === "ArrowRight") show(index + 1);
-    else return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const target = keyTarget(e.key, index, photos.length);
+    if (target === undefined) return;
     e.preventDefault();
+    move(target);
   });
   window.addEventListener("resize", fit);
 
@@ -250,7 +266,10 @@ if (dlg && data) {
     const dx = e.changedTouches[0].clientX - x0;
     const dy = e.changedTouches[0].clientY - y0;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy))
-      show(index + (dx < 0 ? 1 : -1));
+      move(index + (dx < 0 ? 1 : -1));
     x0 = null;
   });
+
+  // Reloaded with a photo open
+  nav.popped();
 }
