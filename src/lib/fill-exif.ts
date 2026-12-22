@@ -3,13 +3,13 @@ import { readExif, type Exif } from "./exif";
 type Row = Record<string, unknown>;
 
 const keys = [
-  "takenAt",
+  "taken_at",
   "camera",
   "lens",
   "aperture",
   "shutter",
   "iso",
-  "focalLength",
+  "focal_length",
 ] as const;
 const isEmpty = (value: unknown) =>
   value === undefined || value === null || value === "";

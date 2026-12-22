@@ -1,13 +1,13 @@
 import ExifReader from "exifreader";
 
 export interface Exif {
-  takenAt: string | null;
+  taken_at: string | null;
   camera: string | null;
   lens: string | null;
   aperture: string | null;
   shutter: string | null;
   iso: number | null;
-  focalLength: string | null;
+  focal_length: string | null;
 }
 
 type Tags = Record<string, { value: unknown; description: string } | undefined>;
@@ -69,7 +69,7 @@ export function readExif(bytes: Uint8Array | ArrayBuffer): Exif {
   const focal = rational(tags, "FocalLength");
   const iso = tags.ISOSpeedRatings?.value;
   return {
-    takenAt: takenAt(tags),
+    taken_at: takenAt(tags),
     camera: camera(tags),
     lens: text(tags, "LensModel"),
     aperture: aperture ? `f/${round(aperture)}` : null,
@@ -80,6 +80,6 @@ export function readExif(bytes: Uint8Array | ArrayBuffer): Exif {
         : Array.isArray(iso)
           ? (iso[0] ?? null)
           : null,
-    focalLength: focal ? `${round(focal)} mm` : null,
+    focal_length: focal ? `${round(focal)} mm` : null,
   };
 }

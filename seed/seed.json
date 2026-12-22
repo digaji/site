@@ -1,12 +1,16 @@
 {
   "version": "1",
-  "meta": { "name": "site", "description": "Schema only; no entries" },
+  "meta": {
+    "name": "site",
+    "description": "Schema only; no entries"
+  },
   "collections": [
     {
       "slug": "posts",
       "label": "Writing",
       "labelSingular": "Post",
-      "supports": ["drafts", "revisions", "seo"],
+      "supports": ["drafts", "revisions", "preview", "seo"],
+      "sortOrder": 1,
       "urlPattern": "/writing/{slug}",
       "fields": [
         {
@@ -15,48 +19,24 @@
           "type": "string",
           "required": true
         },
-        { "slug": "summary", "label": "Summary", "type": "string" },
-        { "slug": "body", "label": "Body", "type": "portableText" }
-      ]
-    },
-    {
-      "slug": "work",
-      "label": "Work",
-      "labelSingular": "Work item",
-      "routable": false,
-      "titleField": "name",
-      "fields": [
         {
-          "slug": "kind",
-          "label": "Kind",
-          "type": "select",
-          "required": true,
-          "validation": {
-            "options": ["role", "project", "community", "education"]
-          }
+          "slug": "summary",
+          "label": "Summary",
+          "type": "string"
         },
-        { "slug": "name", "label": "Name", "type": "string", "required": true },
-        { "slug": "position", "label": "Position", "type": "string" },
         {
-          "slug": "start_year",
-          "label": "Start year",
-          "type": "integer",
-          "required": true
-        },
-        { "slug": "end_year", "label": "End year", "type": "integer" },
-        { "slug": "current", "label": "Current", "type": "boolean" },
-        { "slug": "summary", "label": "Summary", "type": "text" },
-        { "slug": "link", "label": "Link", "type": "url" },
-        { "slug": "photo", "label": "Photo", "type": "image" },
-        { "slug": "photo_caption", "label": "Photo caption", "type": "string" },
-        { "slug": "body", "label": "Body", "type": "portableText" }
+          "slug": "body",
+          "label": "Body",
+          "type": "portableText"
+        }
       ]
     },
     {
       "slug": "series",
       "label": "Photos",
       "labelSingular": "Series",
-      "supports": ["seo"],
+      "supports": ["drafts", "revisions", "preview", "seo"],
+      "sortOrder": 2,
       "urlPattern": "/photos/{slug}",
       "fields": [
         {
@@ -65,8 +45,16 @@
           "type": "string",
           "required": true
         },
-        { "slug": "date", "label": "Date", "type": "datetime" },
-        { "slug": "note", "label": "Note", "type": "text" },
+        {
+          "slug": "date",
+          "label": "Date",
+          "type": "datetime"
+        },
+        {
+          "slug": "note",
+          "label": "Note",
+          "type": "text"
+        },
         {
           "slug": "photos",
           "label": "Photos",
@@ -79,22 +67,130 @@
                 "type": "image",
                 "required": true
               },
-              { "slug": "caption", "label": "Caption", "type": "string" },
-              { "slug": "location", "label": "Location", "type": "string" },
-              { "slug": "takenAt", "label": "Taken at", "type": "string" },
-              { "slug": "camera", "label": "Camera", "type": "string" },
-              { "slug": "lens", "label": "Lens", "type": "string" },
-              { "slug": "aperture", "label": "Aperture", "type": "string" },
-              { "slug": "shutter", "label": "Shutter", "type": "string" },
-              { "slug": "iso", "label": "ISO", "type": "integer" },
               {
-                "slug": "focalLength",
+                "slug": "caption",
+                "label": "Caption",
+                "type": "string"
+              },
+              {
+                "slug": "location",
+                "label": "Location",
+                "type": "string"
+              },
+              {
+                "slug": "taken_at",
+                "label": "Taken at (2026-11-01 15:57)",
+                "type": "string"
+              },
+              {
+                "slug": "camera",
+                "label": "Camera",
+                "type": "string"
+              },
+              {
+                "slug": "lens",
+                "label": "Lens",
+                "type": "string"
+              },
+              {
+                "slug": "aperture",
+                "label": "Aperture",
+                "type": "string"
+              },
+              {
+                "slug": "shutter",
+                "label": "Shutter",
+                "type": "string"
+              },
+              {
+                "slug": "iso",
+                "label": "ISO",
+                "type": "integer"
+              },
+              {
+                "slug": "focal_length",
                 "label": "Focal length",
                 "type": "string"
               },
-              { "slug": "pick", "label": "Cover", "type": "boolean" }
+              {
+                "slug": "pick",
+                "label": "Pick",
+                "type": "boolean"
+              }
             ]
           }
+        }
+      ]
+    },
+    {
+      "slug": "work",
+      "label": "Work",
+      "labelSingular": "Work item",
+      "supports": ["drafts", "revisions"],
+      "sortOrder": 3,
+      "routable": false,
+      "titleField": "name",
+      "fields": [
+        {
+          "slug": "kind",
+          "label": "Kind",
+          "type": "select",
+          "required": true,
+          "validation": {
+            "options": ["role", "project", "community", "education"]
+          }
+        },
+        {
+          "slug": "name",
+          "label": "Name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "position",
+          "label": "Position",
+          "type": "string"
+        },
+        {
+          "slug": "start_year",
+          "label": "Start year",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "slug": "end_year",
+          "label": "End year",
+          "type": "integer"
+        },
+        {
+          "slug": "current",
+          "label": "Current",
+          "type": "boolean"
+        },
+        {
+          "slug": "summary",
+          "label": "Summary",
+          "type": "text"
+        },
+        {
+          "slug": "link",
+          "label": "Link",
+          "type": "url"
+        },
+        {
+          "slug": "photo",
+          "label": "Photo",
+          "type": "image"
+        },
+        {
+          "slug": "photo_caption",
+          "label": "Photo caption",
+          "type": "string"
+        },
+        {
+          "slug": "body",
+          "label": "Body",
+          "type": "portableText"
         }
       ]
     },
@@ -102,20 +198,49 @@
       "slug": "settings",
       "label": "Site",
       "labelSingular": "Site",
+      "supports": ["drafts", "revisions"],
+      "sortOrder": 4,
+      "admin": {
+        "quickCreate": false
+      },
       "routable": false,
-      "titleField": "lead_caption",
+      "titleField": "statement",
       "fields": [
-        { "slug": "statement", "label": "Statement", "type": "text" },
-        { "slug": "now", "label": "Now", "type": "text" },
-        { "slug": "lead_photo", "label": "Lead photo", "type": "image" },
+        {
+          "slug": "statement",
+          "label": "Statement",
+          "type": "text"
+        },
+        {
+          "slug": "now",
+          "label": "Now",
+          "type": "text"
+        },
+        {
+          "slug": "lead_photo",
+          "label": "Lead photo",
+          "type": "image"
+        },
         {
           "slug": "lead_photo_phone",
           "label": "Lead photo (phone)",
           "type": "image"
         },
-        { "slug": "lead_caption", "label": "Lead caption", "type": "string" },
-        { "slug": "portrait", "label": "Portrait", "type": "image" },
-        { "slug": "about", "label": "About", "type": "portableText" }
+        {
+          "slug": "lead_caption",
+          "label": "Lead caption",
+          "type": "string"
+        },
+        {
+          "slug": "portrait",
+          "label": "Portrait",
+          "type": "image"
+        },
+        {
+          "slug": "about",
+          "label": "About",
+          "type": "portableText"
+        }
       ]
     }
   ]

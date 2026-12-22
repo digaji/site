@@ -23,13 +23,13 @@ describe("fillExif", () => {
         caption: "",
         location: null,
         pick: true,
-        takenAt: "2026-11-01T15:57:12",
+        taken_at: "2026-11-01T15:57:12",
         camera: "Ricoh GR IV",
         lens: "GR IV LENS 18.3mm F2.8",
         aperture: "f/2.8",
         shutter: "1/200 s",
         iso: 200,
-        focalLength: "18.3 mm",
+        focal_length: "18.3 mm",
       },
     ]);
   });
@@ -59,13 +59,13 @@ describe("fillExif", () => {
     read.mockClear();
     const full = {
       image: { id: "ricoh" },
-      takenAt: "x",
+      taken_at: "x",
       camera: "x",
       lens: "x",
       aperture: "x",
       shutter: "x",
       iso: 1,
-      focalLength: "x",
+      focal_length: "x",
     };
     const rows = [full, { caption: "no image" }, { image: null }];
     expect(await fillExif(rows, read)).toEqual(rows);

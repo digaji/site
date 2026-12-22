@@ -31,6 +31,23 @@ describe("pickFrames", () => {
     ]);
   });
 
+  test("always includes the pick, in capture order", () => {
+    const picked = roll.map((r, i) => ({ ...r, pick: i === 7 }));
+    expect(ids(pickFrames(picked, 6))).toEqual([
+      "p1",
+      "p3",
+      "p5",
+      "p8",
+      "p9",
+      "p11",
+    ]);
+  });
+
+  test("keeps the spread when the pick is left out as the lead photograph", () => {
+    const picked = roll.map((r, i) => ({ ...r, pick: i === 7 }));
+    expect(ids(pickFrames(picked, 3, ["p8"]))).toEqual(["p1", "p4", "p9"]);
+  });
+
   test("skips rows without an image", () => {
     const rows = [row("a"), { image: undefined, pick: false }, row("b")];
     expect(ids(pickFrames(rows, 6))).toEqual(["a", "b"]);
@@ -71,9 +88,9 @@ describe("sheetFrames", () => {
     width,
     height,
   });
-  const at = (id: string, takenAt: string | null) => ({
+  const at = (id: string, taken_at: string | null) => ({
     image: img(id),
-    takenAt,
+    taken_at,
   });
   const order = (rows: { image: { id: string } }[]) =>
     rows.map((r) => r.image.id);
@@ -94,6 +111,16 @@ describe("sheetFrames", () => {
       at("c", "2026-11-01T13:00:00"),
     ];
     expect(order(sheetFrames(rows))).toEqual(["b", "a", "c"]);
+  });
+
+  test("treats an unreadable capture time as missing", () => {
+    const rows = [
+      at("b", "2026-11-01T14:13:37"),
+      at("a", "1 Nov 2026, 13:19 or so"),
+    ];
+    const frames = sheetFrames(rows);
+    expect(order(frames)).toEqual(["b", "a"]);
+    expect(frames[1].time).toBeUndefined();
   });
 
   test("numbers frames from 01 after ordering, with the time as HH:MM", () => {
@@ -123,7 +150,7 @@ describe("sheetFrames", () => {
   });
 
   test("skips rows without an image", () => {
-    const rows = [at("a", null), { image: undefined, takenAt: null }];
+    const rows = [at("a", null), { image: undefined, taken_at: null }];
     expect(order(sheetFrames(rows))).toEqual(["a"]);
   });
 });
@@ -132,13 +159,13 @@ describe("frameInfo", () => {
   const full = {
     caption: "Volunteers posing by windows",
     location: "Jakarta",
-    takenAt: "2026-11-01T14:13:37",
+    taken_at: "2026-11-01T14:13:37",
     camera: "Nikon Z f",
     lens: "NIKKOR Z 40mm f/2",
     aperture: "f/2.8",
     shutter: "1/200 s",
     iso: 800,
-    focalLength: "40 mm",
+    focal_length: "40 mm",
   };
 
   test("writes caption, place and time, gear and one exposure line", () => {
@@ -154,13 +181,13 @@ describe("frameInfo", () => {
       frameInfo({
         caption: "",
         location: null,
-        takenAt: "2026-11-01T14:13:37",
+        taken_at: "2026-11-01T14:13:37",
         camera: null,
         lens: "GR IV LENS 18.3mm F2.8",
         aperture: "f/2.8",
         shutter: "",
         iso: null,
-        focalLength: "18.3 mm",
+        focal_length: "18.3 mm",
       }),
     ).toEqual({
       caption: "",
@@ -171,8 +198,14 @@ describe("frameInfo", () => {
   });
 
   test("a capture date without a time gives the date alone", () => {
-    expect(frameInfo({ takenAt: "2026-11-01" }).place).toEqual([
+    expect(frameInfo({ taken_at: "2026-11-01" }).place).toEqual([
       "1 November 2026",
     ]);
   });
+});
+
+test("frameInfo leaves out a capture time it cannot read", () => {
+  expect(
+    frameInfo({ location: "Jakarta", taken_at: "1 Nov 2026" }).place,
+  ).toEqual(["Jakarta"]);
 });

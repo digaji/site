@@ -23,7 +23,10 @@ function hint(astro: Astro, result: { cacheHint: CacheHint; error?: Error }) {
 
 /** The single `settings` entry, or undefined before the owner creates it. */
 export async function getSettings(astro: Astro) {
-  const result = await getEmDashCollection("settings", { limit: 1 });
+  const result = await getEmDashCollection("settings", {
+    limit: 1,
+    orderBy: { created_at: "asc" },
+  });
   hint(astro, result);
   return result.entries[0]?.data;
 }

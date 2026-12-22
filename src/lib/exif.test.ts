@@ -11,37 +11,37 @@ const fixture = async (name: string) =>
   );
 
 const empty = {
-  takenAt: null,
+  taken_at: null,
   camera: null,
   lens: null,
   aperture: null,
   shutter: null,
   iso: null,
-  focalLength: null,
+  focal_length: null,
 };
 
 describe("readExif", () => {
   test("reads a Ricoh GR IV file", async () => {
     expect(readExif(await fixture("ricoh-gr-iv.jpg"))).toEqual({
-      takenAt: "2026-11-01T15:57:12",
+      taken_at: "2026-11-01T15:57:12",
       camera: "Ricoh GR IV",
       lens: "GR IV LENS 18.3mm F2.8",
       aperture: "f/2.8",
       shutter: "1/200 s",
       iso: 200,
-      focalLength: "18.3 mm",
+      focal_length: "18.3 mm",
     });
   });
 
   test("reads a Nikon Z f file, keeping the time offset and a long exposure", async () => {
     expect(readExif(await fixture("nikon-z-f.jpg"))).toEqual({
-      takenAt: "2026-11-01T13:26:34+07:00",
+      taken_at: "2026-11-01T13:26:34+07:00",
       camera: "Nikon Z f",
       lens: "NIKKOR Z 40mm f/2",
       aperture: "f/2",
       shutter: "2 s",
       iso: 6400,
-      focalLength: "40 mm",
+      focal_length: "40 mm",
     });
   });
 
@@ -95,8 +95,8 @@ test.skipIf(!existsSync(photos) || !existsSync(expected))(
         ),
       );
       // photos.json records wall-clock time without the offset.
-      expect({ ...exif, takenAt: exif.takenAt?.slice(0, 19) }).toMatchObject({
-        takenAt: photo.takenAt,
+      expect({ ...exif, taken_at: exif.taken_at?.slice(0, 19) }).toMatchObject({
+        taken_at: photo.takenAt,
         camera: photo.camera,
         lens: photo.lens,
       });

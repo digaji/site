@@ -22,12 +22,30 @@ export default defineConfig({
         entrypoint: local("./src/storage/r2.ts"),
         config: { binding: "MEDIA" },
       },
+      admin: {
+        siteName: "Jason Jeremy Wijadi",
+        // Features this site doesn't use; their pages still open by URL.
+        hiddenNavItems: [
+          "comments",
+          "menus",
+          "widgets",
+          "sections",
+          "bylines",
+          "import",
+        ],
+      },
       plugins: [
         {
           id: "exif",
           version: "0.1.0",
           format: "native",
           entrypoint: local("./src/plugins/exif.ts"),
+        },
+        {
+          id: "save-rules",
+          version: "0.1.0",
+          format: "native",
+          entrypoint: local("./src/plugins/save-rules.ts"),
         },
       ],
     }),
