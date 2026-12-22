@@ -5,6 +5,7 @@ export default defineConfig({
     name: "jasonjw-site",
     compatibilityDate: "2026-02-24",
     compatibilityFlags: ["nodejs_compat"],
+    observability: { enabled: true },
     entrypoint: "./src/worker.ts",
     // Site imports and exports need Workers Paid; Free's 10 ms CPU limit is unsuitable for media hashing.
     // For larger transfers, optionally set a higher CPU limit and redeploy after changing the plan or setting.
