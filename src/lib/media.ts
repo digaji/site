@@ -50,3 +50,18 @@ export function srcWidths(width: number, original = Infinity): number[] {
   );
   return [...LADDER.filter((x) => x < top), top];
 }
+
+/** The media value of a portable text image block, if it has a file. */
+export function blockImage(block: {
+  asset?: { _ref: string; url?: string; provider?: string };
+  alt?: string;
+  width?: number;
+  height?: number;
+  blurhash?: string;
+  dominantColor?: string;
+}) {
+  const { asset, alt, width, height, blurhash, dominantColor } = block;
+  if (!asset) return;
+  const { _ref: id, url: src, provider } = asset;
+  return { id, src, provider, alt, width, height, blurhash, dominantColor };
+}

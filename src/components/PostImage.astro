@@ -1,34 +1,18 @@
 ---
 // An image block inside portable text, rendered through Photo. Editors can
 // mark it wide (or full), which lets it run past the text column.
-import type { MediaValue } from "emdash";
-
 import Photo from "@/components/Photo.astro";
+import { blockImage } from "@/lib/media";
 
 interface Props {
-  node: {
-    asset?: { _ref: string; url?: string; provider?: string };
-    alt?: string;
+  node: Parameters<typeof blockImage>[0] & {
     caption?: string;
-    width?: number;
-    height?: number;
-    blurhash?: string;
-    dominantColor?: string;
     alignment?: string;
   };
 }
 const { node } = Astro.props;
 const wide = node.alignment === "wide" || node.alignment === "full";
-const image: MediaValue | undefined = node.asset && {
-  id: node.asset._ref,
-  src: node.asset.url,
-  provider: node.asset.provider,
-  alt: node.alt,
-  width: node.width,
-  height: node.height,
-  blurhash: node.blurhash,
-  dominantColor: node.dominantColor,
-};
+const image = blockImage(node);
 ---
 
 {
