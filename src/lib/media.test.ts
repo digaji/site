@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { mediaPath, srcWidths } from "./media";
+import { mediaPath, renditionLimit, srcWidths } from "./media";
 
 describe("mediaPath", () => {
   test("serves local media by storage key", () => {
@@ -32,5 +32,27 @@ describe("srcWidths", () => {
 
   test("takes the ladder when the original width is unknown", () => {
     expect(srcWidths(360)).toEqual(srcWidths(360, 4000));
+  });
+});
+
+describe("renditionLimit", () => {
+  test("is the original width for a photo within 3840px", () => {
+    expect(renditionLimit({ width: 3000, height: 2000 })).toBe(3000);
+  });
+
+  test("keeps the longer side within 3840px", () => {
+    expect(renditionLimit({ width: 6000, height: 4000 })).toBe(3840);
+    expect(renditionLimit({ width: 4000, height: 6000 })).toBe(2560);
+  });
+
+  test("keeps every tall rendition under EmDash's 4000px limit", () => {
+    const image = { width: 4000, height: 6000 };
+    const heights = srcWidths(1600, renditionLimit(image)).map((w) => w * 1.5);
+    expect(Math.max(...heights)).toBeLessThanOrEqual(4000);
+  });
+
+  test("is unlimited when the size is unknown", () => {
+    expect(renditionLimit({})).toBe(Infinity);
+    expect(renditionLimit({ width: 3000 })).toBe(3000);
   });
 });
