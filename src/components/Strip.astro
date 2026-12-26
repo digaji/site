@@ -9,8 +9,10 @@ interface Props {
   frames: { image: MediaValue }[];
   href: string;
   label: string;
+  /** The strip is at the top of the page: load the frames phones show at once. */
+  priority?: boolean;
 }
-const { frames, href, label } = Astro.props;
+const { frames, href, label, priority = false } = Astro.props;
 const aspect = (i: MediaValue) => (i.width ?? 3) / (i.height ?? 2);
 // Six 3:2 frames fill the row (9); from 7.5 the row is stretched to fill.
 const full = frames.reduce((t, f) => t + aspect(f.image), 0) >= 7.5;
@@ -25,7 +27,7 @@ const sizes = (a: number) =>
 <div class:list={["sheet strip", full && "full"]} aria-hidden="true">
   <ul>
     {
-      frames.map((f) => (
+      frames.map((f, i) => (
         <li style={`--a: ${aspect(f.image).toFixed(4)}`}>
           <a href={href} class="block size-full" tabindex="-1">
             <Photo
@@ -39,6 +41,7 @@ const sizes = (a: number) =>
               )}
               sizes={sizes(aspect(f.image))}
               class="size-full object-cover"
+              priority={priority && i < 3}
             />
           </a>
         </li>

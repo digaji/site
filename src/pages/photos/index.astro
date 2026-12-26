@@ -20,9 +20,9 @@ const years = byYear(await getSeries(Astro), (s) => s.date ?? s.publishedAt);
           <SectionLabel id={`y${g.year}`}>{g.year}</SectionLabel>
         </div>
         <ul class="grid gap-12">
-          {g.items.map((s) => (
+          {g.items.map((s, j) => (
             <li>
-              <SeriesEntry series={s} />
+              <SeriesEntry series={s} priority={i === 0 && j === 0} />
             </li>
           ))}
         </ul>
