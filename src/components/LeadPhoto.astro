@@ -6,7 +6,7 @@ import { getImage } from "astro:assets";
 import type { MediaValue } from "emdash";
 
 import Photo from "@/components/Photo.astro";
-import { mediaPath, srcWidths } from "@/lib/media";
+import { mediaPath, renditionLimit, srcWidths } from "@/lib/media";
 
 interface Props {
   image: MediaValue;
@@ -18,9 +18,9 @@ const { image, phone } = Astro.props;
 const custom = phone?.width && phone.height ? phone : undefined;
 const mobile = custom ?? image;
 const limit = custom
-  ? mobile.width
+  ? renditionLimit(custom)
   : Math.min(image.width ?? Infinity, image.height ?? Infinity);
-const width = Math.min(720, limit ?? Infinity);
+const width = Math.min(720, limit);
 const height = custom
   ? Math.round((width * custom.height!) / custom.width!)
   : width;

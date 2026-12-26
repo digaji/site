@@ -6,7 +6,7 @@
 import type { MediaValue } from "emdash";
 import { Image } from "emdash/ui";
 
-import { srcWidths } from "@/lib/media";
+import { renditionLimit, srcWidths } from "@/lib/media";
 
 interface Props {
   image: MediaValue;
@@ -31,7 +31,7 @@ const ratio = image.width && image.height ? image.height / image.width : 2 / 3;
 const w = Math.min(width, image.width ?? width);
 const h = Math.round(w * ratio);
 // Not in Image's props type, but forwarded to Astro's <Image> with the rest.
-const passthrough = { widths: srcWidths(w, image.width) };
+const passthrough = { widths: srcWidths(w, renditionLimit(image)) };
 ---
 
 <Image
