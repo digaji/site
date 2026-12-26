@@ -3,6 +3,7 @@
 // Frames are links to the large image, so without this script they simply
 // open it.
 
+import { fittedWidth } from "@/lib/viewer-fit";
 import { keyTarget, viewerHistory } from "@/lib/viewer-nav";
 
 export interface ViewerPhoto {
@@ -46,6 +47,8 @@ if (dlg && data) {
   // A phone held sideways: the photo alone, its details hidden (Viewer.astro)
   const short = matchMedia("(min-width: 640px) and (max-height: 540px)");
   let index = 0;
+  // The space the photo on screen was given; the next one gets about the same.
+  let room = { width: 0, height: 0 };
 
   // Keep the fitted rectangle in the layout. Its native scroll area lets
   // a trackpad pan the enlarged image without moving the caption or controls.
@@ -71,7 +74,8 @@ if (dlg && data) {
       zoom.disabled = p.width <= w;
     };
     if (short.matches) {
-      size(Math.min(sw, ratio * (dlg.clientHeight - 32)));
+      room = { width: sw, height: dlg.clientHeight - 32 };
+      size(fittedWidth(p, room));
       return;
     }
     // Kept clear: a margin above and below with the arrows at the sides, or
@@ -81,8 +85,9 @@ if (dlg && data) {
     // the photo's, so this settles over a few passes.
     let w = 0;
     for (let pass = 0; pass < 3; pass++) {
-      const room = dlg.clientHeight - info.offsetHeight - keep;
-      w = Math.min(sw, ratio * Math.max(96, room));
+      const height = dlg.clientHeight - info.offsetHeight - keep;
+      room = { width: sw, height: Math.max(96, height) };
+      w = fittedWidth(p, room);
       info.dataset.cols = w >= 900 ? "3" : w >= 480 ? "2" : "1";
       info.style.setProperty("--info-x", `${(sw - w) / 2}px`);
     }
@@ -170,7 +175,7 @@ if (dlg && data) {
 
   const preload = (p: ViewerPhoto) => {
     const pre = new Image();
-    pre.sizes = img.sizes;
+    pre.sizes = `${Math.ceil(fittedWidth(p, room))}px`;
     if (p.srcset) pre.srcset = p.srcset;
     pre.src = p.src;
   };
