@@ -2,7 +2,8 @@
 
 /* Design tokens. Utilities: bg-page, text-ink, text-muted, border-rule,
    decoration-seam, text-accent, bg-mat; font-sans, font-serif; text-body,
-   text-statement, text-desc, text-nav; md: (720px) and lg: (1180px). */
+   text-statement, text-desc, text-nav; md: (720px),
+   sidebar: (900px) and lg: (1180px). */
 @theme {
   --color-*: initial;
   --color-page: light-dark(#f0ece9, #171513);
