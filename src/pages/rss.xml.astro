@@ -57,7 +57,7 @@ const itemHead = (p: (typeof posts)[number]) => {
         <item>
           <Fragment set:html={itemHead(p)} />
           <FeedHtml origin={origin}>
-            <Prose value={p.body} />
+            <Prose value={p.body} plainCode />
           </FeedHtml>
         </item>
       ))
