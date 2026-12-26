@@ -1,11 +1,9 @@
 ---
-import Row from "@/components/Row.astro";
 import SectionLabel from "@/components/SectionLabel.astro";
-import Strip from "@/components/Strip.astro";
+import SeriesEntry from "@/components/SeriesEntry.astro";
 import Base from "@/layouts/Base.astro";
 import { byYear } from "@/lib/archive";
 import { getSeries } from "@/lib/content";
-import { pickFrames } from "@/lib/photos";
 import { SITE_NAME } from "@/lib/site";
 
 const years = byYear(await getSeries(Astro), (s) => s.date ?? s.publishedAt);
@@ -26,33 +24,11 @@ const years = byYear(await getSeries(Astro), (s) => s.date ?? s.publishedAt);
           <SectionLabel id={`y${g.year}`}>{g.year}</SectionLabel>
         </div>
         <ul class="grid gap-12">
-          {g.items.map((s) => {
-            const frames = pickFrames(s.photos ?? [], 6);
-            const count = s.photos?.length ?? 0;
-            return (
-              <li>
-                <div class="measure">
-                  <Row
-                    as="div"
-                    variant="name"
-                    title={s.title}
-                    href={`/photos/${s.slug}`}
-                    date={s.date ?? s.publishedAt}
-                    desc={[s.note, count > 0 && `${count} frames.`]
-                      .filter(Boolean)
-                      .join(" ")}
-                  />
-                </div>
-                {frames.length > 0 && (
-                  <Strip
-                    frames={frames}
-                    href={`/photos/${s.slug}`}
-                    label={`Frames from ${s.title}`}
-                  />
-                )}
-              </li>
-            );
-          })}
+          {g.items.map((s) => (
+            <li>
+              <SeriesEntry series={s} />
+            </li>
+          ))}
         </ul>
       </section>
     ))

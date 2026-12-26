@@ -3,10 +3,9 @@ import LeadPhoto from "@/components/LeadPhoto.astro";
 import Portrait from "@/components/Portrait.astro";
 import Row from "@/components/Row.astro";
 import SectionLabel from "@/components/SectionLabel.astro";
-import Strip from "@/components/Strip.astro";
+import SeriesEntry from "@/components/SeriesEntry.astro";
 import Base from "@/layouts/Base.astro";
 import { getPosts, getSeries, getSettings } from "@/lib/content";
-import { pickFrames } from "@/lib/photos";
 import { ELSEWHERE, SITE_NAME } from "@/lib/site";
 
 const [settings, posts, [series]] = await Promise.all([
@@ -20,10 +19,6 @@ const leadSeries =
     ? series
     : null;
 const LeadWrapper = leadSeries ? "a" : "div";
-const frames = series
-  ? pickFrames(series.photos ?? [], 6, lead ? [lead.id] : [])
-  : [];
-const frameCount = series?.photos?.length ?? 0;
 
 const site = Astro.site?.href ?? Astro.url.origin;
 const jsonLd = [
@@ -126,24 +121,8 @@ const jsonLd = [
       <section aria-labelledby="photos" class="mt-15 first:mt-2">
         <div class="measure">
           <SectionLabel id="photos">Photos</SectionLabel>
-          <Row
-            as="div"
-            variant="name"
-            title={series.title}
-            href={`/photos/${series.slug}`}
-            date={series.date}
-            desc={[series.note, frameCount > 0 && `${frameCount} frames.`]
-              .filter(Boolean)
-              .join(" ")}
-          />
         </div>
-        {frames.length > 0 && (
-          <Strip
-            frames={frames}
-            href={`/photos/${series.slug}`}
-            label={`Frames from ${series.title}`}
-          />
-        )}
+        <SeriesEntry series={series} exclude={lead ? [lead.id] : []} />
         <p class="mt-5 font-sans text-sm">
           <a href="/photos" class="text-muted hover:text-ink">
             All photos

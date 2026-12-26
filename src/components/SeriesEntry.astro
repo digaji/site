@@ -1,0 +1,36 @@
+---
+// A series in a list (home, photos index): its row, then a strip of frames.
+import type { Sery } from "../../emdash-env";
+
+import Row from "@/components/Row.astro";
+import Strip from "@/components/Strip.astro";
+import { pickFrames } from "@/lib/photos";
+
+interface Props {
+  series: Sery;
+  /** Image ids already on the page. */
+  exclude?: string[];
+}
+const { series, exclude } = Astro.props;
+const href = `/photos/${series.slug}`;
+const frames = pickFrames(series.photos ?? [], 6, exclude);
+const count = series.photos?.length ?? 0;
+---
+
+<div class="measure">
+  <Row
+    as="div"
+    variant="name"
+    title={series.title}
+    href={href}
+    date={series.date ?? series.publishedAt}
+    desc={[series.note, count > 0 && `${count} frames.`]
+      .filter(Boolean)
+      .join(" ")}
+  />
+</div>
+{
+  frames.length > 0 && (
+    <Strip frames={frames} href={href} label={`Frames from ${series.title}`} />
+  )
+}
