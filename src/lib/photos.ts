@@ -1,4 +1,4 @@
-import { MONTHS_LONG } from "@/lib/format";
+import { formatLongDate } from "@/lib/format";
 import { takenAt } from "@/lib/taken-at";
 
 interface Row<I> {
@@ -68,10 +68,7 @@ export function sheetFrames<R extends SheetRow>(rows: R[]) {
     return {
       ...r,
       no: String(i + 1).padStart(digits, "0"),
-      time:
-        r.taken_at && r.taken_at.length >= 16
-          ? r.taken_at.slice(11, 16)
-          : undefined,
+      time: r.taken_at?.slice(11, 16) || undefined,
       aspect,
       panorama: aspect >= 2,
     };
@@ -94,15 +91,10 @@ const join = (parts: unknown[]) => parts.filter(Boolean).join(", ");
 
 /** What the viewer shows under a photo, as lines with the empty parts left out. */
 export function frameInfo(row: InfoRow) {
-  let when = "";
   const taken = takenAt(row.taken_at);
-  if (taken) {
-    const [y, m, d] = taken.slice(0, 10).split("-").map(Number);
-    when = join([
-      `${d} ${MONTHS_LONG[m - 1]} ${y}`,
-      taken.length >= 16 && taken.slice(11, 16),
-    ]);
-  }
+  // Wall-clock time as the camera wrote it; only the date is formatted.
+  const when =
+    taken && join([formatLongDate(taken.slice(0, 10)), taken.slice(11, 16)]);
   return {
     caption: row.caption ?? "",
     place: [row.location, when].filter((s): s is string => !!s),
