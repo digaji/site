@@ -9,11 +9,7 @@ import { SITE_NAME } from "@/lib/site";
 const years = byYear(await getSeries(Astro), (s) => s.date ?? s.publishedAt);
 ---
 
-<Base
-  title="Photos"
-  description={`Photographs by ${SITE_NAME}.`}
-  sideOmit={["writing", "photos"]}
->
+<Base title="Photos" description={`Photographs by ${SITE_NAME}.`}>
   {
     years.map((g, i) => (
       <section

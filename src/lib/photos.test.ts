@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { frameInfo, pickFrames, sheetFrames, sideThumbs } from "./photos";
+import { frameInfo, pickFrames, sheetFrames } from "./photos";
 
 const row = (id: string, pick = false) => ({ image: { id }, pick });
 const ids = (rows: { image: { id: string } }[]) => rows.map((r) => r.image.id);
@@ -51,34 +51,6 @@ describe("pickFrames", () => {
   test("skips rows without an image", () => {
     const rows = [row("a"), { image: undefined, pick: false }, row("b")];
     expect(ids(pickFrames(rows, 6))).toEqual(["a", "b"]);
-  });
-});
-
-describe("sideThumbs", () => {
-  test("takes covers first from the newest series, then fills from older ones", () => {
-    const series = [
-      {
-        slug: "new",
-        title: "New",
-        photos: [row("n1"), row("n2", true), row("n3")],
-      },
-      { slug: "old", title: "Old", photos: [row("o1"), row("o2")] },
-    ];
-    expect(sideThumbs(series, 4).map((t) => `${t.slug}/${t.image.id}`)).toEqual(
-      ["new/n2", "new/n1", "new/n3", "old/o1"],
-    );
-  });
-
-  test("returns nothing without series or photos", () => {
-    expect(sideThumbs([], 4)).toEqual([]);
-    expect(
-      sideThumbs([{ slug: "x", title: "X", photos: undefined }], 4),
-    ).toEqual([]);
-  });
-
-  test("carries the series title, for alt text when a photo has none", () => {
-    const series = [{ slug: "s", title: "Walks", photos: [row("a")] }];
-    expect(sideThumbs(series, 4)[0].title).toBe("Walks");
   });
 });
 
