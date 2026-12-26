@@ -5,8 +5,6 @@
 import type { AstroGlobal } from "astro";
 import { getEmDashCollection, getEmDashEntry, type CacheHint } from "emdash";
 
-import { sideThumbs } from "@/lib/photos";
-
 type Astro = Pick<AstroGlobal, "cache" | "locals">;
 
 // A failed query renders as an empty block, but the page must not be cached
@@ -70,24 +68,4 @@ export async function getWork(astro: Astro) {
   const result = await getEmDashCollection("work");
   hint(astro, result);
   return result.entries.map((e) => e.data);
-}
-
-/** What the side column shows, leaving out blocks the page already has. */
-export async function getSide(
-  astro: Astro & Pick<AstroGlobal, "url">,
-  omit: ("writing" | "photos")[] = [],
-) {
-  const [settings, posts, series] = await Promise.all([
-    getSettings(astro),
-    omit.includes("writing") ? [] : getPosts(astro, 4),
-    omit.includes("photos") ? [] : getSeries(astro, 3),
-  ]);
-  return {
-    portrait: settings?.portrait,
-    // Never the post being read
-    posts: posts
-      .filter((p) => !astro.url.pathname.startsWith(`/writing/${p.slug}`))
-      .slice(0, 3),
-    thumbs: sideThumbs(series, 4),
-  };
 }

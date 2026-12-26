@@ -6,8 +6,8 @@ import "@/styles/global.css";
 import { Font, getImage } from "astro:assets";
 import type { MediaValue } from "emdash";
 
-import SideColumn, { type SideBlock } from "@/components/SideColumn.astro";
-import { getSide } from "@/lib/content";
+import SideColumn from "@/components/SideColumn.astro";
+import { getSettings } from "@/lib/content";
 import { mediaPath } from "@/lib/media";
 import { ELSEWHERE, NAV, SITE_NAME, currentNav, pageTitle } from "@/lib/site";
 
@@ -19,9 +19,8 @@ interface Props {
   image?: MediaValue | null;
   /** JSON-LD objects, each rendered in its own script tag. */
   jsonLd?: Record<string, unknown>[];
-  /** Side column blocks the page already shows. */
-  sideOmit?: SideBlock[];
-  sidePosts?: { slug: string | null; title: string }[];
+  /** Posts listed in the side column. */
+  posts?: { slug: string | null; title: string }[];
   /** "article" for posts; everything else is a website page. */
   ogType?: "website" | "article";
   /** article:published_time / modified_time, for posts. */
@@ -38,7 +37,7 @@ const {
   description,
   image,
   jsonLd = [],
-  sideOmit,
+  posts = [],
   ogType = "website",
   published,
   modified,
@@ -47,10 +46,10 @@ const {
 } = Astro.props;
 
 // Cached at the edge for an hour, then served stale for up to a day while a
-// fresh copy renders; EmDash purges by collection tag when an entry changes. Set before the first await: the response headers go out
-// then, so cache hints from queries after that point (in a layout or a
-// component) are lost. Pages query in their own frontmatter; the side column
-// and header read these three collections, tagged here up front.
+// fresh copy renders; EmDash purges by collection tag when an entry changes.
+// Set before the first await: the response headers go out then, so cache hints
+// from queries after that point (in a layout or a component) are lost. Pages
+// query in their own frontmatter; the layout reads only the settings.
 if (
   Astro.cache?.enabled &&
   Astro.response.status === 200 &&
@@ -59,10 +58,10 @@ if (
   Astro.cache.set({
     maxAge: 3600,
     swr: 86400,
-    tags: ["settings", "posts", "series"],
+    tags: ["settings"],
   });
 
-const side = await getSide(Astro, sideOmit);
+const settings = await getSettings(Astro);
 const site = Astro.site ?? Astro.url;
 // One URL per page: /work/ also renders, but points to /work.
 const canonicalPath = Astro.url.pathname.replace(/(.)\/$/, "$1");
@@ -287,8 +286,8 @@ if (image?.width && image.height) {
       </main>
       <SideColumn
         profile={current?.href === "/work" || current?.href === "/about"}
-        {...side}
-        posts={Astro.props.sidePosts ?? side.posts}
+        portrait={settings?.portrait}
+        posts={posts}
       />
       <footer
         class="measure mt-[clamp(4rem,8vw,6rem)] border-t border-rule pt-5 pb-10 font-sans text-sm text-muted [grid-area:foot]"

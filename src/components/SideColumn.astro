@@ -1,34 +1,28 @@
 ---
-// The side column: portrait, latest three posts, four photos. It never
-// repeats the page beside it (pages pass `omit`), and each block hides when
-// it has nothing to show. On phones it moves under the content without the
-// portrait.
+// The side column: portrait, contact links on profile pages, and the posts a
+// page passes in. Each block hides when it has nothing to show. On phones it
+// moves under the content without the portrait.
 import type { MediaValue } from "emdash";
 
-import Photo from "@/components/Photo.astro";
 import Portrait from "@/components/Portrait.astro";
 import SectionLabel from "@/components/SectionLabel.astro";
 import { ELSEWHERE } from "@/lib/site";
 
-export type SideBlock = "writing" | "photos";
-
-// Base fetches this in its frontmatter (getSide in lib/content.ts).
 interface Props {
   profile?: boolean;
   portrait?: MediaValue;
   posts: { slug: string | null; title: string }[];
-  thumbs: { slug: string; title: string; image: MediaValue }[];
 }
-const { profile, portrait, posts, thumbs } = Astro.props;
-const portraitOnly = posts.length === 0 && thumbs.length === 0;
+const { profile, portrait, posts } = Astro.props;
+const hasPosts = posts.length > 0;
 ---
 
 {
-  (profile || portrait || !portraitOnly) && (
+  (profile || portrait || hasPosts) && (
     <aside
       class:list={[
         "grid content-start gap-8 font-sans [grid-area:side] max-sidebar:mt-16 sidebar:gap-9 max-sidebar:[&_h2]:text-muted",
-        portraitOnly && "max-sidebar:hidden",
+        !hasPosts && "max-sidebar:hidden",
       ]}
       aria-label="Around the site"
     >
@@ -49,7 +43,7 @@ const portraitOnly = posts.length === 0 && thumbs.length === 0;
           ))}
         </div>
       )}
-      {posts.length > 0 && (
+      {hasPosts && (
         <section aria-labelledby="side-writing">
           <SectionLabel id="side-writing">Writing</SectionLabel>
           <ul class="grid gap-2.5 font-serif text-base/[1.35] max-sidebar:gap-0">
@@ -63,36 +57,6 @@ const portraitOnly = posts.length === 0 && thumbs.length === 0;
                 </a>
               </li>
             ))}
-          </ul>
-        </section>
-      )}
-      {thumbs.length > 0 && (
-        <section aria-labelledby="side-photos">
-          <SectionLabel id="side-photos">Photos</SectionLabel>
-          <ul class="grid grid-cols-4 gap-1.5 sidebar:grid-cols-2 sidebar:gap-2">
-            {thumbs.map((t, i) => {
-              // Several frames of one series: the first is its link.
-              const repeat = thumbs.findIndex((o) => o.slug === t.slug) < i;
-              return (
-                <li>
-                  <a
-                    class="block"
-                    href={`/photos/${t.slug}`}
-                    aria-label={t.title}
-                    aria-hidden={repeat ? "true" : undefined}
-                    tabindex={repeat ? -1 : undefined}
-                  >
-                    <Photo
-                      image={t.image}
-                      alt=""
-                      width={84}
-                      sizes="(width < 56.25rem) 25vw, 84px"
-                      class="aspect-3/2 w-full object-cover"
-                    />
-                  </a>
-                </li>
-              );
-            })}
           </ul>
         </section>
       )}

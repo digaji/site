@@ -43,8 +43,7 @@ const jsonLd = [
 
 <Base
   ownHeading
-  sideOmit={["photos", "writing"]}
-  sidePosts={posts
+  posts={posts
     .filter((p) => p.slug && ![slug, older?.slug, newer?.slug].includes(p.slug))
     .slice(0, 3)}
   title={post.title}

@@ -28,21 +28,6 @@ export function pickFrames<I extends { id: string }, R extends Row<I>>(
   return at.map((i) => usable[i]);
 }
 
-/** Up to `n` thumbnails, covers first, newest series first, each with its series slug and title. */
-export function sideThumbs<I extends { id: string }>(
-  series: { slug: string | null; title: string; photos?: Row<I>[] }[],
-  n: number,
-): { slug: string; title: string; image: I }[] {
-  return series
-    .flatMap((s) =>
-      (s.photos ?? [])
-        .filter((r): r is Row<I> & { image: I } => !!r.image)
-        .toSorted((a, b) => Number(Boolean(b.pick)) - Number(Boolean(a.pick)))
-        .map((r) => ({ slug: s.slug ?? "", title: s.title, image: r.image })),
-    )
-    .slice(0, n);
-}
-
 interface SheetRow {
   image?: { id: string; width?: number; height?: number };
   taken_at?: string | null;
