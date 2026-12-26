@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { mediaPath, renditionLimit, srcWidths } from "./media";
+import { blockImage, mediaPath, renditionLimit, srcWidths } from "./media";
 
 describe("mediaPath", () => {
   test("serves local media by storage key", () => {
@@ -54,5 +54,25 @@ describe("renditionLimit", () => {
   test("is unlimited when the size is unknown", () => {
     expect(renditionLimit({})).toBe(Infinity);
     expect(renditionLimit({ width: 3000 })).toBe(3000);
+  });
+});
+
+describe("blockImage", () => {
+  test("reads the media value of a portable text image", () => {
+    const asset = { _ref: "01A", url: "/a.jpg", provider: "local" };
+    expect(
+      blockImage({ asset, alt: "Kota Tua", width: 3, height: 2 }),
+    ).toMatchObject({
+      id: "01A",
+      src: "/a.jpg",
+      provider: "local",
+      alt: "Kota Tua",
+      width: 3,
+      height: 2,
+    });
+  });
+
+  test("is undefined for a block without a file", () => {
+    expect(blockImage({ alt: "Kota Tua" })).toBeUndefined();
   });
 });

@@ -4,7 +4,7 @@ import Base from "@/layouts/Base.astro";
 import { neighbours } from "@/lib/archive";
 import { getPost, getPosts, getSettings } from "@/lib/content";
 import { formatLongDate, isoDate } from "@/lib/format";
-import { mediaPath } from "@/lib/media";
+import { blockImage, mediaPath } from "@/lib/media";
 import { SITE_NAME } from "@/lib/site";
 
 const slug = Astro.params.slug ?? "";
@@ -17,23 +17,10 @@ if (!post) return Astro.rewrite("/404");
 
 const { older, newer } = neighbours(posts, slug);
 // og:image: the post's first image, else the home lead photograph.
-const first = post.body?.find((b) => b._type === "image") as
-  | {
-      asset?: { _ref: string; url?: string };
-      alt?: string;
-      width?: number;
-      height?: number;
-    }
-  | undefined;
-const image = first?.asset
-  ? {
-      id: first.asset._ref,
-      src: first.asset.url,
-      alt: first.alt,
-      width: first.width,
-      height: first.height,
-    }
-  : settings?.lead_photo;
+const first = post.body?.find((b) => b._type === "image");
+const image =
+  (first && blockImage(first as Parameters<typeof blockImage>[0])) ??
+  settings?.lead_photo;
 
 const site = Astro.site ?? Astro.url;
 const url = new URL(`/writing/${slug}`, site).href;
