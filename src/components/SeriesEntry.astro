@@ -10,8 +10,10 @@ interface Props {
   series: Sery;
   /** Image ids already on the page. */
   exclude?: string[];
+  /** First on the page, so its photos load at once. */
+  priority?: boolean;
 }
-const { series, exclude } = Astro.props;
+const { series, exclude, priority } = Astro.props;
 const href = `/photos/${series.slug}`;
 const frames = pickFrames(series.photos ?? [], 6, exclude);
 const count = series.photos?.length ?? 0;
@@ -31,6 +33,11 @@ const count = series.photos?.length ?? 0;
 </div>
 {
   frames.length > 0 && (
-    <Strip frames={frames} href={href} label={`Frames from ${series.title}`} />
+    <Strip
+      frames={frames}
+      href={href}
+      label={`Frames from ${series.title}`}
+      priority={priority}
+    />
   )
 }
