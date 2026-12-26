@@ -3,7 +3,9 @@
 // crawlable: structured data points at them.
 import type { APIRoute } from "astro";
 
-export const GET: APIRoute = ({ site, url }) => {
+export const GET: APIRoute = ({ site, url, cache }) => {
+  // A deploy starts a new cache, so a change here shows at once.
+  if (cache?.enabled) cache.set({ maxAge: 86400 });
   const origin = (site ?? url).origin;
   return new Response(
     [
