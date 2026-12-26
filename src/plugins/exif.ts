@@ -1,11 +1,9 @@
 import { definePlugin, MAX_PLUGIN_MEDIA_READ_BYTES } from "emdash";
 
-import { fillExif } from "../lib/fill-exif";
-
 // EXIF sits at the start of a JPEG; parse only this much.
 const LEADING_BYTES = 256 * 1024;
 
-/** Fills empty EXIF fields of each photo in a `series` entry when it is saved. */
+/** Fills in the EXIF of new photos in a `series` entry when it is saved. */
 export function createPlugin() {
   return definePlugin({
     id: "exif",
@@ -24,6 +22,8 @@ export function createPlugin() {
             !readBytes
           )
             return;
+          // Loaded here so visitors' requests never carry the EXIF parser.
+          const { fillExif } = await import("../lib/fill-exif");
           // readBytes refuses a file over maxBytes rather than truncating it.
           const read = async (id: string) =>
             (
