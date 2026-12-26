@@ -34,40 +34,14 @@ describe("fillExif", () => {
     ]);
   });
 
-  test("keeps values the editor typed", async () => {
-    const [row] = await fillExif(
-      [
-        {
-          image: { id: "ricoh" },
-          camera: "GR",
-          iso: 100,
-          lens: "",
-          shutter: null,
-        },
-      ],
-      read,
-    );
-    expect(row).toMatchObject({
-      camera: "GR",
-      iso: 100,
-      lens: "GR IV LENS 18.3mm F2.8",
-      shutter: "1/200 s",
-    });
-  });
-
-  test("does not read bytes when every EXIF field is filled or there is no image", async () => {
+  test("does not read a photo that already has any EXIF value, or has no image", async () => {
     read.mockClear();
-    const full = {
-      image: { id: "ricoh" },
-      taken_at: "x",
-      camera: "x",
-      lens: "x",
-      aperture: "x",
-      shutter: "x",
-      iso: 1,
-      focal_length: "x",
-    };
-    const rows = [full, { caption: "no image" }, { image: null }];
+    const rows = [
+      { image: { id: "ricoh" }, camera: "GR", lens: "", shutter: null },
+      { image: { id: "ricoh" }, iso: 100 },
+      { caption: "no image" },
+      { image: null },
+    ];
     expect(await fillExif(rows, read)).toEqual(rows);
     expect(read).not.toHaveBeenCalled();
   });
